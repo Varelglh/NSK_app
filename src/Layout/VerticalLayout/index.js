@@ -5,7 +5,6 @@ import withRouter from "../../components/Common/withRouter";
 // import Components
 import Sidebar from "./Sidebar";
 import Header from "./Header";
-import Footer from "./Footer";
 
 //redux
 import { useSelector, useDispatch } from "react-redux";
@@ -96,7 +95,6 @@ const Layout = (props) => {
           isMobile={isMobile}
         />
         <div className="main-content">{props.children}</div>
-        <Footer />
       </div>
     </React.Fragment>
   );
