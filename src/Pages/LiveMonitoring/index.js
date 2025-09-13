@@ -5,7 +5,7 @@ import { Card, CardBody, Col, Container, Row } from "reactstrap";
 import Breadcrumbs from "../../components/Common/Breadcrumb";
 
 const LiveMonitoring = () => {
-  document.title = "NSK Global";
+  document.title = "NSK";
 
   const channels = [
     { id: 1, name: "Channel 1" },
@@ -22,7 +22,7 @@ const LiveMonitoring = () => {
     <React.Fragment>
       <div className="page-content">
         <Container fluid={true}>
-          <Breadcrumbs title="Nsk Global" breadcrumbItem="Live Monitoring" />
+          <Breadcrumbs title="NSK" breadcrumbItem="Live Monitoring" />
 
           <Card className="mt-3">
             <CardBody style={{ textAlign: "center", height: "300px" }}>

@@ -8,7 +8,7 @@ import TopDetected from "./component/TopDetected";
 import AnalyticGraph from "./component/AnalyticGraph";
 
 const Dashboard = () => {
-  document.title = "NSK Global";
+  document.title = "NSK";
 
   const now = new Date();
   const monthNames = [
@@ -38,7 +38,7 @@ const Dashboard = () => {
         <Container fluid={true}>
           <Row>
             <Col>
-              <Breadcrumbs title="Nsk Global" breadcrumbItem="Dashboard" />
+              <Breadcrumbs title="NSK" breadcrumbItem="Dashboard" />
             </Col>
           </Row>
           <Row className="mt-3" style={{ paddingBottom: "15px" }}>

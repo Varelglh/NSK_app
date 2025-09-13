@@ -6,7 +6,7 @@ import Breadcrumbs from "../../components/Common/Breadcrumb";
 import DataTableComponent from "../../components/DataTableComponent";
 
 const ReportPatrolSchedule = () => {
-  document.title = "NSK Global";
+  document.title = "NSK";
 
   const [dataPatrol, setdataPatrol] = useState({
     content: [
@@ -104,7 +104,7 @@ const ReportPatrolSchedule = () => {
           <Row>
             <Col>
               <Breadcrumbs
-                title="Nsk Global"
+                title="NSK"
                 breadcrumbItem="Report Patrol Schedule"
               />
             </Col>

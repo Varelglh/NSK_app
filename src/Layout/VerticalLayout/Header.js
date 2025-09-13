@@ -43,7 +43,7 @@ const Header = ({ themeMode }) => {
                 </span>
                 <span className="logo-lg">
                   <img src={logo} alt="" height="22" />{" "}
-                  <span className="logo-txt">NSK Global</span>
+                  <span className="logo-txt">NSK</span>
                 </span>
               </Link>
 
@@ -53,7 +53,7 @@ const Header = ({ themeMode }) => {
                 </span>
                 <span className="logo-lg">
                   <img src={logo} alt="" height="22" />{" "}
-                  <span className="logo-txt">NSK Global</span>
+                  <span className="logo-txt">NSK</span>
                 </span>
               </Link>
             </div>

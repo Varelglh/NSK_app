@@ -6,7 +6,7 @@ import Breadcrumbs from "../../components/Common/Breadcrumb";
 import DataTableComponent from "../../components/DataTableComponent";
 
 const ReportLiveMonitoring = () => {
-  document.title = "NSK Global";
+  document.title = "NSK";
 
   const [dataPatrol, setdataPatrol] = useState({
     content: [
@@ -97,7 +97,7 @@ const ReportLiveMonitoring = () => {
           <Row>
             <Col>
               <Breadcrumbs
-                title="Nsk Global"
+                title="NSK"
                 breadcrumbItem="Live Monitoring Report"
               />
             </Col>

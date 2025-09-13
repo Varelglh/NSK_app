@@ -42,13 +42,13 @@ const Sidebar = (props) => {
             </span>
             <span className="logo-lg">
               <img src={logo} alt="" height="22" />{" "}
-              <span className="logo-txt">NSK Global</span>
+              <span className="logo-txt">NSK</span>
             </span>
           </Link>
           <Link to="/" className="logo logo-light">
             <span className="logo-lg">
               <img src={logo} alt="" height="22" />{" "}
-              <span className="logo-txt">NSK Global</span>
+              <span className="logo-txt">NSK</span>
             </span>
             <span className="logo-sm">
               <img src={logo} alt="" height="22" />

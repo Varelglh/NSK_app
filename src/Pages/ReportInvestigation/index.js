@@ -6,7 +6,7 @@ import Breadcrumbs from "../../components/Common/Breadcrumb";
 import DataTableComponent from "../../components/DataTableComponent";
 
 const ReportInvestigation = () => {
-  document.title = "NSK Global";
+  document.title = "NSK";
   const [investigationData, setInvestigationData] = useState({
     content: [
       {
@@ -135,10 +135,7 @@ const ReportInvestigation = () => {
         <Container fluid={true}>
           <Row>
             <Col>
-              <Breadcrumbs
-                title="Nsk Global"
-                breadcrumbItem="Report Investigation"
-              />
+              <Breadcrumbs title="NSK" breadcrumbItem="Report Investigation" />
             </Col>
           </Row>
           <Row style={{ paddingTop: "15px", marginBottom: "15px" }}>

@@ -6,7 +6,7 @@ import Breadcrumbs from "../../components/Common/Breadcrumb";
 import DataTableComponent from "../../components/DataTableComponent";
 
 const Channel = () => {
-  document.title = "NSK Global";
+  document.title = "NSK";
 
   const [dataPatrol, setdataPatrol] = useState({
     content: [
@@ -91,7 +91,7 @@ const Channel = () => {
         <Container fluid={true}>
           <Row>
             <Col>
-              <Breadcrumbs title="Nsk Global" breadcrumbItem="Channel" />
+              <Breadcrumbs title="NSK" breadcrumbItem="Channel" />
             </Col>
           </Row>
           <Row style={{ paddingTop: "15px", marginBottom: "15px" }}>
