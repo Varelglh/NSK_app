@@ -1,3 +1,5 @@
+import { icon } from "leaflet";
+
 const SidebarData = [
   {
     label: "Dashboard",
@@ -8,19 +10,22 @@ const SidebarData = [
   },
   {
     label: "Live Monitoring",
+    icon: "bx bx-desktop icon nav-icon",
     url: "/liveMonitoring",
   },
   {
     label: "Patrol Schedule",
+    icon: "bx bx-calendar icon nav-icon",
     url: "/patrolSchedule",
   },
   {
     label: "Investigation",
+    icon: "bx bx-search-alt icon nav-icon",
     url: "/investigation",
   },
   {
     label: "Report",
-    // icon: "bx bx-envelope icon nav-icon",
+    icon: "bx bx-file icon nav-icon",
     subItem: [
       { sublabel: "Live Monitoring", link: "/reportLiveMonitoring" },
       { sublabel: "Patrol Schedule", link: "/reportPatrolSchedule" },
@@ -29,7 +34,7 @@ const SidebarData = [
   },
   {
     label: "Master Data",
-    // icon: "bx bx-envelope icon nav-icon",
+    icon: "bx bx-data icon nav-icon",
     subItem: [
       { sublabel: "CCTV", link: "/cctv" },
       { sublabel: "Channel", link: "/channel" },

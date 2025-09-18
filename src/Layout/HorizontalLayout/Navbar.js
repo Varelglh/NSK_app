@@ -16,7 +16,7 @@ import {
 } from "../../store/actions";
 
 // Import Img
-import logo from "../../assets/images/logo-sm.svg";
+import logo from "../../assets/images/logo-NSK.svg";
 
 // Import Dropdown
 import ProfileMenu from "../../components/Common/TopbarDropdown/ProfileMenu";

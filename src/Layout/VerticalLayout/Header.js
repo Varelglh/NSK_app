@@ -9,7 +9,7 @@ import {
 } from "../../store/actions";
 import { themeModeTypes, leftSidebarTypes } from "../../constants/layout";
 
-import logo from "../../assets/images/logo-sm.svg";
+import logoNSK from "../../assets/images/logo-NSK.svg";
 import ProfileMenu from "../../components/Common/TopbarDropdown/ProfileMenu";
 
 const Header = ({ themeMode }) => {
@@ -39,20 +39,20 @@ const Header = ({ themeMode }) => {
             <div className="navbar-brand-box">
               <Link to="/" className="logo logo-dark">
                 <span className="logo-sm">
-                  <img src={logo} alt="" height="22" />
+                  <img src={logoNSK} alt="" height="22" />
                 </span>
                 <span className="logo-lg">
-                  <img src={logo} alt="" height="22" />{" "}
+                  <img src={logoNSK} alt="" height="22" />{" "}
                   <span className="logo-txt">NSK</span>
                 </span>
               </Link>
 
               <Link to="/" className="logo logo-light">
                 <span className="logo-sm">
-                  <img src={logo} alt="" height="22" />
+                  <img src={logoNSK} alt="" height="22" />
                 </span>
                 <span className="logo-lg">
-                  <img src={logo} alt="" height="22" />{" "}
+                  <img src={logoNSK} alt="" height="22" />{" "}
                   <span className="logo-txt">NSK</span>
                 </span>
               </Link>

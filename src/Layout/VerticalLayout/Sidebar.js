@@ -4,7 +4,7 @@ import PropTypes from "prop-types";
 import SidebarContent from "./SidebarContent";
 
 // import Img
-import logo from "../../assets/images/logo-sm.svg";
+import logo from "../../assets/images/logo-NSK.svg";
 
 // MetisMenu
 import withRouter from "../../components/Common/withRouter";
