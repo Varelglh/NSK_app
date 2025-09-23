@@ -10,7 +10,7 @@ import { layoutTypes } from "../constants/layout";
 // layouts
 import NonAuthLayout from "../Layout/NonAuthLayout";
 import VerticalLayout from "../Layout/VerticalLayout/index";
-import HorizontalLayout from "../Layout/HorizontalLayout/index";
+// import HorizontalLayout from "../Layout/HorizontalLayout/index";
 import { AuthProtected } from "./AuthProtected";
 
 import { authProtectedRoutes, publicRoutes } from "./routes";
@@ -18,16 +18,16 @@ import { createSelector } from "reselect";
 
 const getLayout = (layoutType) => {
   let Layout = VerticalLayout;
-  switch (layoutType) {
-    case layoutTypes.VERTICAL:
-      Layout = VerticalLayout;
-      break;
-    case layoutTypes.HORIZONTAL:
-      Layout = HorizontalLayout;
-      break;
-    default:
-      break;
-  }
+  // switch (layoutType) {
+  //   case layoutTypes.VERTICAL:
+  //     Layout = VerticalLayout;
+  //     break;
+  //   case layoutTypes.HORIZONTAL:
+  //     Layout = HorizontalLayout;
+  //     break;
+  //   default:
+  //     break;
+  // }
   return Layout;
 };
 
@@ -48,7 +48,7 @@ const Index = () => {
   // Inside your component
   const { layoutType } = useSelector(layoutTypeData);
 
-  const Layout = getLayout(HorizontalLayout);
+  const Layout = getLayout(layoutType);
   return (
     <Routes>
       <Route>
