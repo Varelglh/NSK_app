@@ -8,7 +8,7 @@ variables:
 
 build-dev:
   tags:
-    - nsk-dev-be
+    - nsk-dev
   stage: build
   environment: dev
   script:
@@ -16,6 +16,7 @@ build-dev:
     - rm -rf frontend
     - git clone https://nsk-fe:gldt-Bf8BZmmpc6xj2p9Rn5YU@gitlab.com/rastek.id/nsk/frontend.git -b development
     - cd /opt/source/frontend
+    - export NODE_OPTIONS=--max-old-space-size=8192
     - yarn
     - yarn build
   only:
