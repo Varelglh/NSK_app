@@ -4,6 +4,9 @@ import { Card, CardBody, CardHeader, Col, Container, Row } from "reactstrap";
 
 import Breadcrumbs from "../../components/Common/Breadcrumb";
 import DataTableComponent from "../../components/DataTableComponent";
+import UserDetailModal from "./UserDetail";  
+import UserFormModal from "./UserForm";  
+import ButtonComponent from "../../components/ButtonComponent";  // ✅ tambahkan ini
 
 const UserManagement = () => {
   document.title = "NSK";
@@ -46,14 +49,35 @@ const UserManagement = () => {
     totalElements: 3,
   });
 
+  const [isOpen, setIsOpen] = useState(false);
+  const [selectedUser, setSelectedUser] = useState(null);
+
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
+
   const handleView = (row) => {
-    alert(`View button clicked for ID: ${row.id}`);
+    setSelectedUser(row);
+    setIsOpen(true);
   };
 
   const handleDelete = (row) => {
     if (window.confirm(`Are you sure you want to delete ID: ${row.id}?`)) {
       alert(`Delete button clicked for ID: ${row.id}`);
     }
+  };
+
+  const handleSaveUser = (newUser) => {
+    const userWithId = { 
+      ...newUser,
+      id: dataPatrol.content.length + 1,
+      name: newUser.fullName,
+      status: newUser.active ? "Active" : "Inactive" 
+    };
+
+    setdataPatrol((prevState) => ({
+      ...prevState,
+      content: [...prevState.content, userWithId],
+      totalElements: prevState.totalElements + 1,
+    }));
   };
 
   const columns = [
@@ -115,8 +139,10 @@ const UserManagement = () => {
       button: true,
     },
   ];
+
   const [page, setPage] = useState(1);
   const [countPerPage, setCountPerPage] = useState(10);
+
   return (
     <React.Fragment>
       <div className="page-content">
@@ -139,7 +165,16 @@ const UserManagement = () => {
                       lg={6}
                       style={{ textAlign: "right", alignSelf: "center" }}
                     >
-                      <i className="dripicons-plus" /> Add New
+                      <ButtonComponent
+                        onClick={() => setIsCreateOpen(true)} 
+                        color="white"
+                        backgroundColor="#0076ff"
+                        backgroundHover="#0056b3"
+                        type="button" 
+                      >
+                        <i className="dripicons-plus me-1" />
+                        Add New
+                      </ButtonComponent>
                     </Col>
                   </Row>
                 </CardHeader>
@@ -157,6 +192,17 @@ const UserManagement = () => {
           </Row>
         </Container>
       </div>
+
+      <UserFormModal
+        isOpen={isCreateOpen}
+        close={() => setIsCreateOpen(false)}
+        onSave={handleSaveUser}
+      />
+      <UserDetailModal
+        isOpen={isOpen}
+        close={() => setIsOpen(false)}
+        selectedUser={selectedUser}
+      />
     </React.Fragment>
   );
 };

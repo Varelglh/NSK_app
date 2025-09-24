@@ -10,9 +10,10 @@ const ModalComponent = ({
   // size = 'md',
   props,
   isLoading = false,
+  showFooter = true,   // <--- tambahin default true
 }) => {
   return (
-    <Modal alignment="center" isOpen={isOpen} onExit={close} size={"lg"}>
+    <Modal centered isOpen={isOpen} toggle={close} size={"lg"}>
       <div
         className="modal-header align-items-center"
         style={{ background: "none", color: "#061e2c", borderBottom: "none" }}
@@ -42,27 +43,30 @@ const ModalComponent = ({
       <ModalBody className="modal-body" style={{ color: "#061e2c" }}>
         {children}
       </ModalBody>
-      <ModalFooter className="modal-footer" style={{ borderTop: "none" }}>
-        <ButtonComponent
-          color="white"
-          backgroundColor="#F00"
-          backgroundHover="#b50407"
-          onClick={close}
-        >
-          <i className="fa fa-ban me-1" size="sm" />
-          &nbsp;Batal
-        </ButtonComponent>
-        <ButtonComponent
-          color="white"
-          backgroundColor="#34C759"
-          backgroundHover="#2c9346"
-          type="submit"
-          form={idForm}
-        >
-          <i className="fa fa-plus-circle me-1" size="sm" />
-          &nbsp;Simpan
-        </ButtonComponent>
-      </ModalFooter>
+
+      {showFooter && (   // <--- dibungkus kondisi
+        <ModalFooter className="modal-footer" style={{ borderTop: "none" }}>
+          <ButtonComponent
+            color="white"
+            backgroundColor="#F00"
+            backgroundHover="#b50407"
+            onClick={close}
+          >
+            <i className="fa fa-ban me-1" size="sm" />
+            &nbsp;Cancel
+          </ButtonComponent>
+          <ButtonComponent
+            color="white"
+            backgroundColor="#34C759"
+            backgroundHover="#2c9346"
+            type="submit"
+            form={idForm}
+          >
+            <i className="fa fa-plus-circle me-1" size="sm" />
+            &nbsp;Save
+          </ButtonComponent>
+        </ModalFooter>
+      )}
     </Modal>
   );
 };
