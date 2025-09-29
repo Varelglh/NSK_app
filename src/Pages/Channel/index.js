@@ -4,6 +4,7 @@ import { Card, CardBody, CardHeader, Col, Container, Row } from "reactstrap";
 
 import Breadcrumbs from "../../components/Common/Breadcrumb";
 import DataTableComponent from "../../components/DataTableComponent";
+import ChannelSubModal from "./ChannelSub";
 
 const Channel = () => {
   document.title = "NSK";
@@ -42,8 +43,28 @@ const Channel = () => {
     totalElements: 3,
   });
 
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [selectedChannel, setSelectedChannel] = useState (null);
+
+  const handleUpdateChannel = (updateData) => {
+  setdataPatrol((prev) => ({
+    ...prev,
+    content: prev.content.map((item) =>
+      item.id === updateData.id ? { ...item, ...updateData } : item
+      ),
+    }));
+  };
+
+
+  const handleUpdate = (row) => {
+  setSelectedChannel(row);   // simpan data yang dipilih
+  setIsModalOpen(true);  // buka modal update
+  };
+
+
   const handleView = (row) => {
-    alert(`View button clicked for ID: ${row.id}`);
+    setSelectedChannel(row);
+    setIsModalOpen(true);
   };
 
   const columns = [
@@ -111,6 +132,14 @@ const Channel = () => {
           </Row>
         </Container>
       </div>
+      {selectedChannel && (
+        <ChannelSubModal
+          isOpen={isModalOpen}
+          toggle={() => setIsModalOpen(false)}
+          channelData={selectedChannel}
+          onUpdate={handleUpdateChannel}   // 👉 fungsi ini dipakai disini
+        />
+      )}
     </React.Fragment>
   );
 };

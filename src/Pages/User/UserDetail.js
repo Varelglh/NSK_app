@@ -11,7 +11,7 @@ const UserDetailModal = ({ isOpen, close, selectedUser }) => {
       isOpen={isOpen}
       close={close}
       title="User Details"
-      showFooter={false} // Hilangkan tombol Cancel & Save
+      showFooter={false} 
     >
       <div
         style={{

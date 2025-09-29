@@ -4,6 +4,10 @@ import { Card, CardBody, CardHeader, Col, Container, Row } from "reactstrap";
 
 import Breadcrumbs from "../../components/Common/Breadcrumb";
 import DataTableComponent from "../../components/DataTableComponent";
+import ButtonComponent from "../../components/ButtonComponent"; 
+import CCTVFormModal from "./cctvForm";
+import CCTVDetailModal from "./cctvDetail";
+
 
 const CCTV = () => {
   document.title = "NSK";
@@ -42,8 +46,25 @@ const CCTV = () => {
     totalElements: 3,
   });
 
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [selectedCCTV, setSelectedCCTV] = useState(null);
+  const [isDetailOpen, setIsDetailOpen] = useState(false);
+
+
+  const handleSaveCCTV = (newData) => {
+    setdataPatrol((prev) => ({
+      ...prev,
+      content: [
+        ...prev.content,
+        { id: prev.content.length + 1, ...newData },
+      ],
+    }));
+  }
+      
+
   const handleView = (row) => {
-    alert(`View button clicked for ID: ${row.id}`);
+    setSelectedCCTV(row);
+    setIsDetailOpen(true);
   };
 
   const handleDelete = (row) => {
@@ -118,7 +139,17 @@ const CCTV = () => {
                       lg={6}
                       style={{ textAlign: "right", alignSelf: "center" }}
                     >
-                      <i className="dripicons-plus" /> Add New
+                    <ButtonComponent
+                        onClick={() => setIsCreateOpen(true)} 
+                        color="white"
+                        backgroundColor="#0076ff"
+                        backgroundHover="#0056b3"
+                        type="button" 
+                      >
+                        <i className="dripicons-plus me-1" />
+                        Add New
+                    </ButtonComponent>
+
                     </Col>
                   </Row>
                 </CardHeader>
@@ -136,6 +167,17 @@ const CCTV = () => {
           </Row>
         </Container>
       </div>
+
+      <CCTVFormModal
+        isOpen={isCreateOpen}
+        close={() => setIsCreateOpen(false)}
+        onSave={handleSaveCCTV}
+      />
+      <CCTVDetailModal
+        isOpen={isDetailOpen} 
+        close={() => setIsDetailOpen (false)}
+        selectedCCTV={selectedCCTV} 
+      />  
     </React.Fragment>
   );
 };
