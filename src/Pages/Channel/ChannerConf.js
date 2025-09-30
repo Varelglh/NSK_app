@@ -2,6 +2,35 @@ import React, { useState } from "react";
 import { Card, CardHeader, CardContent } from "../../components/ui/card";
 import ButtonComponent from "../../components/ButtonComponent";
 
+// Reusable slider component
+const RangeSlider = ({ label, value, onChange, color }) => (
+  <div>
+    <label className="text-sm font-medium text-gray-600">{label}</label>
+    <div className="flex items-center gap-4">
+      <input
+        type="range"
+        min={10}
+        max={300}
+        step={5}
+        value={value}
+        onChange={(e) => onChange(Number(e.target.value))}
+        className={`w-full accent-${color}-600 cursor-pointer`}
+      />
+      <span className="w-16 text-center font-semibold text-gray-700 bg-gray-100 py-1 rounded-lg shadow-sm">
+        {value}s
+      </span>
+    </div>
+  </div>
+);
+
+
+const SectionWrapper = ({ title, children }) => (
+  <div>
+    <h3 className="text-lg font-medium text-gray-700 mb-4">{title}</h3>
+    {children}
+  </div>
+);
+
 const DetectionConfig = ({ onClose, onSave }) => {
   const [targetTime, setTargetTime] = useState(60);
   const [extraTime, setExtraTime] = useState(120);
@@ -9,8 +38,8 @@ const DetectionConfig = ({ onClose, onSave }) => {
   const handleSave = () => {
     const configData = { targetTime, extraTime };
     console.log("Saved Config:", configData);
-    if (onSave) onSave(configData);
-    if (onClose) onClose();
+    onSave?.(configData);
+    onClose?.();
   };
 
   return (
@@ -28,66 +57,31 @@ const DetectionConfig = ({ onClose, onSave }) => {
 
           <CardContent className="space-y-8">
             {/* Video Evidence Span */}
-            <div>
-              <h3 className="text-lg font-medium text-gray-700 mb-4">
-                Video Evidence Span
-              </h3>
-
-              {/* Grid 2 kolom */}
+            <SectionWrapper title="Video Evidence Span">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                {/* Target Time */}
-                <div>
-                  <label className="text-sm font-medium text-gray-600">
-                    Target Time
-                  </label>
-                  <div className="flex items-center gap-4">
-                    <input
-                      type="range"
-                      min={10}
-                      max={300}
-                      step={5}
-                      value={targetTime}
-                      onChange={(e) => setTargetTime(Number(e.target.value))}
-                      className="w-full accent-blue-600 cursor-pointer"
-                    />
-                    <span className="w-16 text-center font-semibold text-gray-700 bg-gray-100 py-1 rounded-lg shadow-sm">
-                      {targetTime}s
-                    </span>
-                  </div>
-                </div>
-
-                {/* Extra Time */}
-                <div>
-                  <label className="text-sm font-medium text-gray-600">
-                    Extra Time
-                  </label>
-                  <div className="flex items-center gap-4">
-                    <input
-                      type="range"
-                      min={10}
-                      max={300}
-                      step={5}
-                      value={extraTime}
-                      onChange={(e) => setExtraTime(Number(e.target.value))}
-                      className="w-full accent-green-600 cursor-pointer"
-                    />
-                    <span className="w-16 text-center font-semibold text-gray-700 bg-gray-100 py-1 rounded-lg shadow-sm">
-                      {extraTime}s
-                    </span>
-                  </div>
-                </div>
+                <RangeSlider
+                  label="Target Time"
+                  value={targetTime}
+                  onChange={setTargetTime}
+                  color="blue"
+                />
+                <RangeSlider
+                  label="Extra Time"
+                  value={extraTime}
+                  onChange={setExtraTime}
+                  color="green"
+                />
               </div>
-            </div>
+            </SectionWrapper>
 
             {/* Video Frame / ROI */}
-            <div>
-              <h3 className="text-lg font-medium text-gray-700 mb-3">Set ROI</h3>
+            <SectionWrapper title="Set ROI">
               <div className="w-full h-56 bg-gray-200 rounded-xl flex items-center justify-center text-gray-500 border border-dashed border-gray-400">
                 🎥 Video Frame
               </div>
-            </div>
+            </SectionWrapper>
 
-             {/* Buttons pakai ButtonComponent */}
+            {/* Buttons */}
             <div className="flex justify-end gap-4 pt-4 border-t border-gray-200">
               <ButtonComponent
                 color="white"
@@ -95,7 +89,7 @@ const DetectionConfig = ({ onClose, onSave }) => {
                 backgroundHover="#b50407"
                 onClick={onClose}
               >
-                 Close
+                Close
               </ButtonComponent>
               <ButtonComponent
                 color="white"
@@ -103,7 +97,7 @@ const DetectionConfig = ({ onClose, onSave }) => {
                 backgroundHover="#2c9346"
                 onClick={handleSave}
               >
-                 Save Changes
+                Save Changes
               </ButtonComponent>
             </div>
           </CardContent>

@@ -15,9 +15,16 @@ const ChannelSubModal = ({ isOpen, toggle, channel }) => {
     indicatorLamp: false,
   });
 
-  // 🔹 state popup config
+  // 🔹 Config state
   const [openConfig, setOpenConfig] = useState(false);
   const [configType, setConfigType] = useState("");
+
+  // Detection list untuk render otomatis
+  const detectionOptions = [
+    { key: "barehand", label: "✋ Barehand" },
+    { key: "lingering", label: "⏳ Lingering" },
+    { key: "indicatorLamp", label: "💡 Indicator Lamp" },
+  ];
 
   useEffect(() => {
     if (channel) {
@@ -35,16 +42,17 @@ const ChannelSubModal = ({ isOpen, toggle, channel }) => {
 
   const handleCheckboxChange = (e) => {
     const { name, checked } = e.target;
-    setActiveDetection({ ...activeDetection, [name]: checked });
+    setActiveDetection((prev) => ({ ...prev, [name]: checked }));
+  };
+
+  const handleConfigClick = (type) => {
+    setConfigType(type);
+    setOpenConfig(true);
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    const updated = {
-      name: channelName,
-      cctv,
-      activeDetection,
-    };
+    const updated = { name: channelName, cctv, activeDetection };
     console.log("Updated Channel", updated);
     toggle();
   };
@@ -90,70 +98,34 @@ const ChannelSubModal = ({ isOpen, toggle, channel }) => {
               <option value="" disabled>
                 Select CCTV
               </option>
-              <option value="CCTV-01">CCTV 01</option>
-              <option value="CCTV-02">CCTV 02</option>
-              <option value="CCTV-03">CCTV 03</option>
+              {["CCTV-01", "CCTV-02", "CCTV-03"].map((cam) => (
+                <option key={cam} value={cam}>
+                  {cam}
+                </option>
+              ))}
             </Input>
           </FormGroup>
 
-          {/* Active Detection with Config Button */}
+          {/* Active Detection */}
           <FormGroup>
             <Label className="fw-bold">Active Detection</Label>
             <div className="d-flex flex-row gap-4 mt-2">
-              {/* Barehand */}
-              <div className="d-flex align-items-center gap-2">
-                <Label className="form-check-label" for="barehand">
-                  ✋ Barehand
-                </Label>
-                <ButtonComponent
-                  color="white"
-                  backgroundColor="#2563eb"
-                  backgroundHover="#1d4ed8"
-                  size="sm"
-                  onClick={() => {
-                    setConfigType("barehand");
-                    setOpenConfig(true);
-                  }}
-                >
-                  ⚙️
-                </ButtonComponent>
-              </div>
-
-              {/* Lingering */}
-              <div className="d-flex align-items-center gap-2">
-                <Label className="form-check-label" for="lingering">
-                  ⏳ Lingering
-                </Label>
-                <ButtonComponent
-                  color="white"
-                  backgroundColor="#2563eb"
-                  backgroundHover="#1d4ed8"
-                  size="sm"
-                  onClick={() => {
-                    setConfigType("lingering");
-                    setOpenConfig(true);
-                  }}
-                >
-                  ⚙️
-                </ButtonComponent>
-              </div>
-
-              {/* Indicator Lamp */}
-              <div className="d-flex align-items-center gap-2">
-                <Label>💡 Indicator Lamp</Label>
-                <ButtonComponent
-                  color="white"
-                  backgroundColor="#2563eb"
-                  backgroundHover="#1d4ed8"
-                  size="sm"
-                  onClick={() => {
-                    setConfigType("indicator");
-                    setOpenConfig(true);
-                  }}
-                >
-                  ⚙️
-                </ButtonComponent>
-              </div>
+              {detectionOptions.map(({ key, label }) => (
+                <div key={key} className="d-flex align-items-center gap-2">
+                  <Label className="form-check-label" for={key}>
+                    {label}
+                  </Label>
+                  <ButtonComponent
+                    color="white"
+                    backgroundColor="#2563eb"
+                    backgroundHover="#1d4ed8"
+                    size="sm"
+                    onClick={() => handleConfigClick(key)}
+                  >
+                    ⚙️
+                  </ButtonComponent>
+                </div>
+              ))}
             </div>
           </FormGroup>
 
@@ -165,7 +137,7 @@ const ChannelSubModal = ({ isOpen, toggle, channel }) => {
               backgroundHover="#b50407"
               onClick={toggle}
             >
-               Cancel
+              Cancel
             </ButtonComponent>
             <ButtonComponent
               color="white"
@@ -173,13 +145,13 @@ const ChannelSubModal = ({ isOpen, toggle, channel }) => {
               backgroundHover="#2c9346"
               type="submit"
             >
-               Save
+              Save
             </ButtonComponent>
           </div>
         </form>
       </ModalComponent>
 
-      {/* 🔹 Modal Config Terpisah */}
+      {/* 🔹 Modal Config */}
       <ModalComponent
         isOpen={openConfig}
         close={() => setOpenConfig(false)}
