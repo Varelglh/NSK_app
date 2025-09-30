@@ -102,14 +102,6 @@ const ChannelSubModal = ({ isOpen, toggle, channel }) => {
             <div className="d-flex flex-row gap-4 mt-2">
               {/* Barehand */}
               <div className="d-flex align-items-center gap-2">
-                <Input
-                  className="form-check-input"
-                  type="checkbox"
-                  id="barehand"
-                  name="barehand"
-                  checked={activeDetection.barehand}
-                  onChange={handleCheckboxChange}
-                />
                 <Label className="form-check-label" for="barehand">
                   ✋ Barehand
                 </Label>
@@ -129,14 +121,6 @@ const ChannelSubModal = ({ isOpen, toggle, channel }) => {
 
               {/* Lingering */}
               <div className="d-flex align-items-center gap-2">
-                <Input
-                  className="form-check-input"
-                  type="checkbox"
-                  id="lingering"
-                  name="lingering"
-                  checked={activeDetection.lingering}
-                  onChange={handleCheckboxChange}
-                />
                 <Label className="form-check-label" for="lingering">
                   ⏳ Lingering
                 </Label>
@@ -156,14 +140,6 @@ const ChannelSubModal = ({ isOpen, toggle, channel }) => {
 
               {/* Indicator Lamp */}
               <div className="d-flex align-items-center gap-2">
-                <Input
-                  className="form-check-input"
-                  type="checkbox"
-                  id="indicatorLamp"
-                  name="indicatorLamp"
-                  checked={activeDetection.indicatorLamp}
-                  onChange={handleCheckboxChange}
-                />
                 <Label>💡 Indicator Lamp</Label>
                 <ButtonComponent
                   color="white"

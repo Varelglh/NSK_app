@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import ModalComponent from "../../components/ModalComponent";
+import { Row, Col } from "reactstrap";
 
 const UserFormModal = ({ isOpen, close, onSave }) => {
   const [formData, setFormData] = useState({
@@ -27,7 +28,7 @@ const UserFormModal = ({ isOpen, close, onSave }) => {
       alert("Password tidak sama!");
       return;
     }
-    onSave(formData); // lempar ke parent
+    onSave(formData);
     close();
   };
 
@@ -39,8 +40,8 @@ const UserFormModal = ({ isOpen, close, onSave }) => {
       idForm="createUserForm"
     >
       <form id="createUserForm" onSubmit={handleSubmit}>
-        <div className="row">
-          <div className="col-md-6 mb-3">
+        <Row>
+          <Col md={6} className="mb-3">
             <label>NIK *</label>
             <input
               type="text"
@@ -50,8 +51,8 @@ const UserFormModal = ({ isOpen, close, onSave }) => {
               onChange={handleChange}
               required
             />
-          </div>
-          <div className="col-md-6 mb-3">
+          </Col>
+          <Col md={6} className="mb-3">
             <label>Email *</label>
             <input
               type="email"
@@ -61,11 +62,11 @@ const UserFormModal = ({ isOpen, close, onSave }) => {
               onChange={handleChange}
               required
             />
-          </div>
-        </div>
+          </Col>
+        </Row>
 
-        <div className="row">
-          <div className="col-md-6 mb-3">
+        <Row>
+          <Col md={6} className="mb-3">
             <label>Password *</label>
             <input
               type="password"
@@ -75,8 +76,8 @@ const UserFormModal = ({ isOpen, close, onSave }) => {
               onChange={handleChange}
               required
             />
-          </div>
-          <div className="col-md-6 mb-3">
+          </Col>
+          <Col md={6} className="mb-3">
             <label>Confirm Password *</label>
             <input
               type="password"
@@ -86,11 +87,11 @@ const UserFormModal = ({ isOpen, close, onSave }) => {
               onChange={handleChange}
               required
             />
-          </div>
-        </div>
+          </Col>
+        </Row>
 
-        <div className="row">
-          <div className="col-md-6 mb-3">
+        <Row>
+          <Col md={6} className="mb-3">
             <label>Full Name *</label>
             <input
               type="text"
@@ -100,8 +101,8 @@ const UserFormModal = ({ isOpen, close, onSave }) => {
               onChange={handleChange}
               required
             />
-          </div>
-          <div className="col-md-6 mb-3">
+          </Col>
+          <Col md={6} className="mb-3">
             <label>Section</label>
             <input
               type="text"
@@ -110,29 +111,36 @@ const UserFormModal = ({ isOpen, close, onSave }) => {
               value={formData.section}
               onChange={handleChange}
             />
-          </div>
-        </div>
+          </Col>
+        </Row>
 
-        <div className="d-flex align-items-center gap-3">
-          <label>Role:</label>
-          <select
-            name="role"
-            className="form-select w-auto"
-            value={formData.role}
-            onChange={handleChange}
-          >
-            <option value="User">User</option>
-            <option value="Admin">Admin</option>
-          </select>
-
-          <label className="ms-3">Active:</label>
-          <input
-            type="checkbox"
-            name="active"
-            checked={formData.active}
-            onChange={handleChange}
-          />
-        </div>
+        <Row className="align-items-center mb-2">
+          <Col xs="auto">
+            <label>Role:</label>
+          </Col>
+          <Col xs="auto">
+            <select
+              name="role"
+              className="form-select"
+              value={formData.role}
+              onChange={handleChange}
+            >
+              <option value="User">User</option>
+              <option value="Admin">Admin</option>
+            </select>
+          </Col>
+          <Col xs="auto">
+            <label className="ms-3">Active:</label>
+          </Col>
+          <Col xs="auto">
+            <input
+              type="checkbox"
+              name="active"
+              checked={formData.active}
+              onChange={handleChange}
+            />
+          </Col>
+        </Row>
       </form>
     </ModalComponent>
   );

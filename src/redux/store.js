@@ -11,6 +11,7 @@ import login from "../store/auth/login/reducer";
 import profile from "../store/auth/profile/reducer";
 import account from "../store/auth/register/reducer";
 
+
 const sagaMiddleware = createSagaMiddleware();
 const store = configureStore({
   reducer: {
@@ -23,6 +24,7 @@ const store = configureStore({
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware().concat(sagaMiddleware),
 });
+
 
 sagaMiddleware.run(rootSaga);
 
