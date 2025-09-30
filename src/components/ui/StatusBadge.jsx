@@ -1,9 +1,23 @@
-const StatusBadge = ({ status }) => {
-  const baseClass =
-    "inline-block px-3 py-1 rounded-full font-semibold text-sm text-white";
-  const statusClass = status === "Active" ? "bg-green-500" : "bg-gray-400";
+import React from "react";
 
-  return <span className={`${baseClass} ${statusClass}`}>{status}</span>;
+const StatusBadge = ({ status }) => {
+  const statusColor = status === "Active" ? "#34C759" : "#A0AEC0";
+
+  return (
+    <span
+      style={{
+        display: "inline-block",
+        padding: "6px 14px",
+        borderRadius: "20px",
+        fontWeight: "600",
+        fontSize: "0.9rem",
+        color: "#fff",
+        backgroundColor: statusColor,
+      }}
+    >
+      {status}
+    </span>
+  );
 };
 
 export default StatusBadge;

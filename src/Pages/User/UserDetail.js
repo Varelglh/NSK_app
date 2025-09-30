@@ -1,5 +1,7 @@
 import ModalComponent from "../../components/ModalComponent";
-import {Row, Col, Modal} from "reactstrap";
+import {Row, Col} from "reactstrap";
+import StatusBadge from "../../components/ui/StatusBadge";
+
 
 const InfoItem = ({ label, value }) => (
   <div>
@@ -9,26 +11,6 @@ const InfoItem = ({ label, value }) => (
     </p>
   </div>
 );
-
-const StatusBadge = ({ status }) => {
-  const statusColor = status === "Active" ? "#34C759" : "#A0AEC0";
-
-  return (
-    <span
-      style={{
-        display: "inline-block",
-        padding: "6px 14px",
-        borderRadius: "20px",
-        fontWeight: "600",
-        fontSize: "0.9rem",
-        color: "#fff",
-        backgroundColor: statusColor,
-      }}
-    >
-      {status}
-    </span>
-  );
-};
 
 const UserDetailModal = ({ isOpen, close, selectedUser }) => {
   if (!selectedUser) return null;
