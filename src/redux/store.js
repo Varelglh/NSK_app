@@ -2,6 +2,8 @@ import { configureStore } from "@reduxjs/toolkit";
 import createSagaMiddleware from "redux-saga";
 import rootSaga from "../store/sagas";
 
+import authReducer from "./slice/authSlice";
+
 //front
 import Layout from "../store/layout/reducer";
 
@@ -11,10 +13,10 @@ import login from "../store/auth/login/reducer";
 import profile from "../store/auth/profile/reducer";
 import account from "../store/auth/register/reducer";
 
-
 const sagaMiddleware = createSagaMiddleware();
 const store = configureStore({
   reducer: {
+    auth: authReducer,
     Layout,
     forgetPassword,
     login,
@@ -24,7 +26,6 @@ const store = configureStore({
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware().concat(sagaMiddleware),
 });
-
 
 sagaMiddleware.run(rootSaga);
 

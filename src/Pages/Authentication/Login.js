@@ -1,5 +1,5 @@
 import PropTypes from "prop-types";
-import React from "react";
+import React, { useState } from "react";
 
 import {
   Row,
@@ -20,30 +20,43 @@ import withRouter from "../../components/Common/withRouter";
 
 import * as Yup from "yup";
 import { useFormik } from "formik";
-
-import { loginUser, socialLogin } from "../../store/actions";
-
 import { createSelector } from "reselect";
+import { login } from "../../redux/slice/authSlice";
+import Cookies from "js-cookie";
+import { Navigate } from "react-router-dom";
 
 const Login = (props) => {
-  document.title = "Login | Symox - React Admin & Dashboard Template";
+  document.title = "Login";
 
   const dispatch = useDispatch();
 
+  // states
+  const [isLoading, setIsLoading] = useState(false);
+
   const validation = useFormik({
-    // enableReinitialize : use this flag when initial values needs to be changed
     enableReinitialize: true,
 
     initialValues: {
-      email: "admin@Themesdesign.com" || "",
-      password: "123456" || "",
+      username: "",
+      password: "",
     },
     validationSchema: Yup.object({
-      email: Yup.string().required("Please Enter Your Email"),
+      username: Yup.string().required("Please Enter Your Username"),
       password: Yup.string().required("Please Enter Your Password"),
     }),
-    onSubmit: (values) => {
-      dispatch(loginUser(values, props.router.navigate));
+    onSubmit: async (values) => {
+      // dispatch(loginUser(values, props.router.navigate));
+      setIsLoading(true);
+
+      try {
+        await dispatch(
+          login({ username: values.username, password: values.password })
+        );
+      } catch (error) {
+        // Handle error if needed
+      } finally {
+        setIsLoading(false);
+      }
     },
   });
 
@@ -60,38 +73,10 @@ const Login = (props) => {
   // Inside your component
   const { error } = useSelector(loginData);
 
-  const signIn = (res, type) => {
-    if (type === "google" && res) {
-      const postData = {
-        name: res.profileObj.name,
-        email: res.profileObj.email,
-        token: res.tokenObj.access_token,
-        idToken: res.tokenId,
-      };
-      dispatch(socialLogin(postData, props.router.navigate, type));
-    } else if (type === "facebook" && res) {
-      const postData = {
-        name: res.name,
-        email: res.email,
-        token: res.accessToken,
-        idToken: res.tokenId,
-      };
-      dispatch(socialLogin(postData, props.router.navigate, type));
-    }
-  };
-
-  //handleGoogleLoginResponse
-  const googleResponse = (response) => {
-    signIn(response, "google");
-  };
-
-  //handleTwitterLoginResponse
-  // const twitterResponse = e => {}
-
-  //handleFacebookLoginResponse
-  const facebookResponse = (response) => {
-    signIn(response, "facebook");
-  };
+  const token = Cookies.get("token_nsk");
+  if (token) {
+    return <Navigate exact from="/login" to="/dashboard" />;
+  }
 
   return (
     <React.Fragment>
@@ -123,24 +108,24 @@ const Login = (props) => {
                         <div className="mb-3">
                           <Label className="form-label">Username</Label>
                           <Input
-                            name="email"
+                            name="username"
                             className="form-control"
-                            placeholder="Enter email"
-                            type="email"
+                            placeholder="Enter username"
+                            type="text"
                             onChange={validation.handleChange}
                             onBlur={validation.handleBlur}
-                            value={validation.values.email || ""}
+                            value={validation.values.username || ""}
                             invalid={
-                              validation.touched.email &&
-                              validation.errors.email
+                              validation.touched.username &&
+                              validation.errors.username
                                 ? true
                                 : false
                             }
                           />
-                          {validation.touched.email &&
-                          validation.errors.email ? (
+                          {validation.touched.username &&
+                          validation.errors.username ? (
                             <FormFeedback type="invalid">
-                              <div>{validation.errors.email}</div>
+                              <div>{validation.errors.username}</div>
                             </FormFeedback>
                           ) : null}
                         </div>
@@ -185,10 +170,17 @@ const Login = (props) => {
 
                         <div className="mt-3 text-end">
                           <button
-                            className="btn btn-primary w-sm waves-effect waves-light"
+                            className={`btn btn-primary w-sm waves-effect waves-light ${
+                              isLoading ? "spin" : ""
+                            }`}
                             type="submit"
+                            disabled={isLoading}
                           >
-                            Sign In
+                            {isLoading ? (
+                              <div className="spinner-border"></div>
+                            ) : (
+                              "Sign In"
+                            )}
                           </button>
                         </div>
                       </Form>

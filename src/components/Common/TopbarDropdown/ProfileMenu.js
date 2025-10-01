@@ -14,10 +14,14 @@ import withRouter from "../../../components/Common/withRouter";
 
 // users
 import avatar1 from "../../../assets/images/users/avatar-1.jpg";
+import { useDispatch } from "react-redux";
+import { logout } from "../../../redux/slice/authSlice";
 
 const ProfileMenu = (props) => {
   // Declare a new state variable, which we'll call "menu"
   const [menu, setMenu] = useState(false);
+
+  const dispatch = useDispatch();
 
   return (
     <React.Fragment>
@@ -41,11 +45,7 @@ const ProfileMenu = (props) => {
           />
         </DropdownToggle>
         <DropdownMenu className="dropdown-menu-end pt-0">
-          <DropdownItem tag="a" href="/userprofile">
-            <i className="bx bx-user-circle text-muted font-size-18 align-middle me-1" />
-            <span className="align-middle">{props.t("My Account")} </span>
-          </DropdownItem>
-          <DropdownItem tag="a" href="/logout">
+          <DropdownItem tag="a" href="#" onClick={() => dispatch(logout())}>
             <i className="bx bx-log-out text-muted font-size-18 align-middle me-1" />
             <span className="align-middle">{props.t("Logout")}</span>
           </DropdownItem>
