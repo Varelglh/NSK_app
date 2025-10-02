@@ -1,13 +1,14 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
 
 import { Card, CardBody, CardHeader, Col, Container, Row } from "reactstrap";
 
 import Breadcrumbs from "../../components/Common/Breadcrumb";
 import DataTableComponent from "../../components/DataTableComponent";
-import ButtonComponent from "../../components/ButtonComponent"; 
+import ButtonComponent from "../../components/ButtonComponent";
 import CCTVFormModal from "./cctvForm";
 import CCTVDetailModal from "./cctvDetail";
-
+import { getCameraPage } from "../../redux/action/cameraAction";
 
 const CCTV = () => {
   document.title = "NSK";
@@ -46,25 +47,27 @@ const CCTV = () => {
     totalElements: 3,
   });
 
+  const dispatch = useDispatch();
+  const { dataCameraPage, isFetchingCamera } = useSelector(
+    (state) => state.camera
+  );
+  const [selectedCCTVId, setSelectedCCTVId] = useState(null);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [selectedCCTV, setSelectedCCTV] = useState(null);
   const [isDetailOpen, setIsDetailOpen] = useState(false);
 
+  const [page, setPage] = useState(0);
+  const [countPerPage, setCountPerPage] = useState(10);
+
+  useEffect(() => {
+    dispatch(getCameraPage({ page: 0, size: 10 }));
+  }, []);
 
   const handleSaveCCTV = (newData) => {
     setdataPatrol((prev) => ({
       ...prev,
-      content: [
-        ...prev.content,
-        { id: prev.content.length + 1, ...newData },
-      ],
+      content: [...prev.content, { id: prev.content.length + 1, ...newData }],
     }));
-  }
-      
-
-  const handleView = (row) => {
-    setSelectedCCTV(row);
-    setIsDetailOpen(true);
   };
 
   const handleDelete = (row) => {
@@ -74,49 +77,40 @@ const CCTV = () => {
   };
 
   const columns = [
+    { name: "ID", selector: (row) => row.id, sortable: true },
+    { name: "Name", selector: (row) => row.name, sortable: true },
+    { name: "Brand", selector: (row) => row.brand },
+    { name: "Location", selector: (row) => row.location },
+    { name: "IP Address", selector: (row) => row.ipAddress },
+    { name: "MAC Address", selector: (row) => row.macAddress },
+    { name: "Active", selector: (row) => (row.isActive ? "Yes" : "No") },
     {
-      name: "Name",
-      selector: (row) => row.name,
-      sortable: true,
-    },
-    {
-      name: "Location",
-      selector: (row) => row.location,
-      sortable: true,
-    },
-    {
-      name: "Stream",
-      selector: (row) => row.stream,
-      sortable: true,
-    },
-    {
-      name: "Registration Date",
-      selector: (row) => row.registrationDate,
-      sortable: true,
+      name: "Created At",
+      selector: (row) => new Date(row.createdAt).toLocaleString(),
     },
     {
       name: "Action",
       cell: (row) => (
-        <div style={{ display: "flex", justifyContent: "center", gap: "10px" }}>
+        <div style={{ display: "flex", gap: "10px" }}>
           <i
             className="dripicons-preview"
-            style={{ cursor: "pointer", color: "blue", fontSize: "1.2rem" }}
+            style={{ cursor: "pointer", color: "blue" }}
             onClick={() => handleView(row)}
           />
           <i
             className="dripicons-trash"
-            style={{ cursor: "pointer", color: "red", fontSize: "1.2rem" }}
+            style={{ cursor: "pointer", color: "red" }}
             onClick={() => handleDelete(row)}
           />
         </div>
       ),
-      ignoreRowClick: true,
-      allowOverflow: true,
-      button: true,
     },
   ];
-  const [page, setPage] = useState(1);
-  const [countPerPage, setCountPerPage] = useState(10);
+
+  const handleView = (row) => {
+    setSelectedCCTVId(row.id);
+    setIsDetailOpen(true);
+  };
   return (
     <React.Fragment>
       <div className="page-content">
@@ -139,28 +133,33 @@ const CCTV = () => {
                       lg={6}
                       style={{ textAlign: "right", alignSelf: "center" }}
                     >
-                    <ButtonComponent
-                        onClick={() => setIsCreateOpen(true)} 
+                      <ButtonComponent
+                        onClick={() => setIsCreateOpen(true)}
                         color="white"
                         backgroundColor="#0076ff"
                         backgroundHover="#0056b3"
-                        type="button" 
+                        type="button"
                       >
                         <i className="dripicons-plus me-1" />
                         Add New
-                    </ButtonComponent>
-
+                      </ButtonComponent>
                     </Col>
                   </Row>
                 </CardHeader>
                 <CardBody>
-                  <DataTableComponent
-                    data={dataPatrol}
-                    page={page}
-                    countPerPage={countPerPage}
-                    columns={columns}
-                    setPage={setPage}
-                  />
+                  {isFetchingCamera ? (
+                    <p>Loading data...</p>
+                  ) : (
+                    <DataTableComponent
+                      data={dataCameraPage}
+                      page={page}
+                      countPerPage={countPerPage}
+                      totalRows={dataCameraPage?.totalElements || 0}
+                      columns={columns}
+                      setPage={setPage}
+                      isLoading={isFetchingCamera}
+                    />
+                  )}
                 </CardBody>
               </Card>
             </Col>
@@ -174,10 +173,10 @@ const CCTV = () => {
         onSave={handleSaveCCTV}
       />
       <CCTVDetailModal
-        isOpen={isDetailOpen} 
-        close={() => setIsDetailOpen (false)}
-        selectedCCTV={selectedCCTV} 
-      />  
+        isOpen={isDetailOpen}
+        close={() => setIsDetailOpen(false)}
+        selectedCCTVId={selectedCCTVId}
+      />
     </React.Fragment>
   );
 };

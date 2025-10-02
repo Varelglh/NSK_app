@@ -3,6 +3,7 @@ import createSagaMiddleware from "redux-saga";
 import rootSaga from "../store/sagas";
 
 import authReducer from "./slice/authSlice";
+import cameraReducer from "./slice/cameraSlice";
 
 //front
 import Layout from "../store/layout/reducer";
@@ -17,6 +18,7 @@ const sagaMiddleware = createSagaMiddleware();
 const store = configureStore({
   reducer: {
     auth: authReducer,
+    camera: cameraReducer,
     Layout,
     forgetPassword,
     login,
