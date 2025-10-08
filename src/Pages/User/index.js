@@ -1,58 +1,37 @@
-import React, { useState } from "react";
-
+import React, { useState, useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import { Card, CardBody, CardHeader, Col, Container, Row } from "reactstrap";
 
 import Breadcrumbs from "../../components/Common/Breadcrumb";
 import DataTableComponent from "../../components/DataTableComponent";
-import UserDetailModal from "./UserDetail";  
-import UserFormModal from "./UserForm";  
-import ButtonComponent from "../../components/ButtonComponent";  // ✅ tambahkan ini
+import UserDetailModal from "./UserDetail";
+import UserFormModal from "./UserForm";
+import ButtonComponent from "../../components/ButtonComponent";
+import { getUserPage, deleteUser } from "../../redux/action/userAction"; // ✅ Tambahkan deleteUser di sini
 
 const UserManagement = () => {
   document.title = "NSK";
 
   const [dataPatrol, setdataPatrol] = useState({
-    content: [
-      {
-        id: 1,
-        name: "Administrator",
-        nik: "123456789",
-        email: "admin@nsk.com",
-        role: "Admin",
-        status: "Active",
-      },
-      {
-        id: 2,
-        name: "David Smith",
-        nik: "123456789",
-        email: "beck@nsk.com",
-        role: "User",
-        status: "Inactive",
-      },
-      {
-        id: 3,
-        name: "Peter Jones",
-        nik: "123456789",
-        email: "peter@nsk.com",
-        role: "Admin",
-        status: "Inactive",
-      },
-      {
-        id: 4,
-        name: "Irmanda",
-        nik: "123456789",
-        email: "irman@nsk.com",
-        role: "User",
-        status: "Active",
-      },
-    ],
-    totalElements: 3,
+    content: [],
+    totalElements: 0,
   });
+
+  const dispatch = useDispatch();
+
+  const { dataUserPage, isFetchingUser } = useSelector((state) => state.user);
+  console.log("📊 DATA DARI REDUX:", dataUserPage);
 
   const [isOpen, setIsOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState(null);
-
   const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [page, setPage] = useState(0);
+  const [countPerPage, setCountPerPage] = useState(10);
+
+  useEffect(() => {
+    console.log("📡 Fetching user page:", page);
+    dispatch(getUserPage({ page, size: countPerPage }));
+  }, [dispatch, page, countPerPage]);
 
   const handleView = (row) => {
     setSelectedUser(row);
@@ -60,61 +39,66 @@ const UserManagement = () => {
   };
 
   const handleDelete = (row) => {
-    if (window.confirm(`Are you sure you want to delete ID: ${row.id}?`)) {
-      alert(`Delete button clicked for ID: ${row.id}`);
+    if (window.confirm(`Yakin ingin menghapus user: ${row.name}?`)) {
+      dispatch(deleteUser(row.id))
+        .unwrap()
+        .then(() => {
+          alert("✅ User berhasil dihapus!");
+          dispatch(getUserPage({ page, size: countPerPage }));
+        })
+        .catch((err) => {
+          alert("❌ Gagal menghapus user: " + err);
+        });
     }
   };
 
   const handleSaveUser = (newUser) => {
-    const userWithId = { 
+    const userWithId = {
       ...newUser,
       id: dataPatrol.content.length + 1,
       name: newUser.fullName,
-      status: newUser.active ? "Active" : "Inactive" 
+      status: newUser.active ? "Active" : "Inactive",
     };
 
-    setdataPatrol((prevState) => ({
-      ...prevState,
-      content: [...prevState.content, userWithId],
-      totalElements: prevState.totalElements + 1,
+    setdataPatrol((prev) => ({
+      ...prev,
+      content: [...prev.content, userWithId],
+      totalElements: prev.totalElements + 1,
     }));
   };
 
   const columns = [
-    {
-      name: "Name",
-      selector: (row) => row.name,
-      sortable: true,
-    },
-    {
-      name: "NIK",
-      selector: (row) => row.nik,
-      sortable: true,
-    },
-    {
-      name: "Email",
-      selector: (row) => row.email,
-      sortable: true,
-    },
-    {
-      name: "Role",
-      selector: (row) => row.role,
-      sortable: true,
-    },
+    { name: "Name", selector: (row) => row.name, sortable: true },
+    { name: "NIK", selector: (row) => row.nik, sortable: true },
+    { name: "Email", selector: (row) => row.email, sortable: true },
+    { name: "Role", selector: (row) => row.role, sortable: true },
     {
       name: "Status",
+      center: true,
       cell: (row) => (
-        <span
+        <div
           style={{
-            padding: "5px 10px",
-            borderRadius: "15px",
-            color: "white",
-            backgroundColor: row.status === "Active" ? "green" : "gray",
-            fontWeight: "bold",
+            width: "100%",
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
           }}
         >
-          {row.status}
-        </span>
+          <span
+            style={{
+              padding: "2px 8px",
+              borderRadius: "10px",
+              color: "white",
+              backgroundColor: row.status === "Active" ? "#28a745" : "#6c757d",
+              fontWeight: "600",
+              fontSize: "0.85rem",
+              textAlign: "center",
+              minWidth: "60px",
+            }}
+          >
+            {row.status}
+          </span>
+        </div>
       ),
       sortable: true,
     },
@@ -140,37 +124,28 @@ const UserManagement = () => {
     },
   ];
 
-  const [page, setPage] = useState(1);
-  const [countPerPage, setCountPerPage] = useState(10);
-
   return (
     <React.Fragment>
       <div className="page-content">
-        <Container fluid={true}>
+        <Container fluid>
           <Row>
             <Col>
               <Breadcrumbs title="NSK" breadcrumbItem="User Management" />
             </Col>
           </Row>
           <Row style={{ paddingTop: "15px", marginBottom: "15px" }}>
-            <Col xs={12} sm={12} md={12} lg={12}>
+            <Col xs={12}>
               <Card className="mb-3">
                 <CardHeader>
                   <Row>
-                    <Col xs={6} sm={6} md={6} lg={6}></Col>
-                    <Col
-                      xs={6}
-                      sm={6}
-                      md={6}
-                      lg={6}
-                      style={{ textAlign: "right", alignSelf: "center" }}
-                    >
+                    <Col xs={6}></Col>
+                    <Col xs={6} style={{ textAlign: "right", alignSelf: "center" }}>
                       <ButtonComponent
-                        onClick={() => setIsCreateOpen(true)} 
+                        onClick={() => setIsCreateOpen(true)}
                         color="white"
                         backgroundColor="#0076ff"
                         backgroundHover="#0056b3"
-                        type="button" 
+                        type="button"
                       >
                         <i className="dripicons-plus me-1" />
                         Add New
@@ -179,13 +154,29 @@ const UserManagement = () => {
                   </Row>
                 </CardHeader>
                 <CardBody>
-                  <DataTableComponent
-                    data={dataPatrol}
-                    page={page}
-                    countPerPage={countPerPage}
-                    columns={columns}
-                    setPage={setPage}
-                  />
+                  {isFetchingUser ? (
+                    <p>Loading user data...</p>
+                  ) : (
+                    <DataTableComponent
+                      data={{
+                        content:
+                          dataUserPage?.content?.map((item) => ({
+                            id: item.id,
+                            name: `${item.firstname || ""} ${item.lastname || ""}`,
+                            nik: item.nik || "-",
+                            email: item.email,
+                            role: item.rolesId?.[0] || "-",
+                            status: item.isActive ? "Active" : "Inactive",
+                          })) || [],
+                        totalElements: dataUserPage?.totalElements || 0,
+                      }}
+                      page={page}
+                      countPerPage={countPerPage}
+                      totalRows={dataUserPage?.totalElements || 0}
+                      columns={columns}
+                      setPage={setPage}
+                    />
+                  )}
                 </CardBody>
               </Card>
             </Col>

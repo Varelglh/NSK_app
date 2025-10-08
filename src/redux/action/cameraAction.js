@@ -13,7 +13,7 @@ export const getCameraPage = createAsyncThunk(
       {
         method: "GET",
         headers: {
-        //   Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${token}`,
           Accept: "application/json",
         },
       }
@@ -47,7 +47,7 @@ export const getCameraById = createAsyncThunk(
     const response = await fetch(`${API_MASTER}/api/camera/byId/${id}`, {
       method: "GET",
       headers: {
-        // Authorization: `Bearer ${token}`,
+        Authorization: `Bearer ${token}`,
         Accept: "application/json",
       },
     });

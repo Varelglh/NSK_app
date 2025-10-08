@@ -2,23 +2,25 @@ import { configureStore } from "@reduxjs/toolkit";
 import createSagaMiddleware from "redux-saga";
 import rootSaga from "../store/sagas";
 
+
 import authReducer from "./slice/authSlice";
 import cameraReducer from "./slice/cameraSlice";
+import userReducer from "./slice/userSlice"; 
 
-//front
+
 import Layout from "../store/layout/reducer";
-
-//Auth
 import forgetPassword from "../store/auth/forgetpwd/reducer";
 import login from "../store/auth/login/reducer";
 import profile from "../store/auth/profile/reducer";
 import account from "../store/auth/register/reducer";
 
 const sagaMiddleware = createSagaMiddleware();
+
 const store = configureStore({
   reducer: {
     auth: authReducer,
     camera: cameraReducer,
+    user: userReducer,
     Layout,
     forgetPassword,
     login,
@@ -26,8 +28,9 @@ const store = configureStore({
     account,
   },
   middleware: (getDefaultMiddleware) =>
-    getDefaultMiddleware().concat(sagaMiddleware),
+    getDefaultMiddleware({ serializableCheck: false }).concat(sagaMiddleware),
 });
+
 
 sagaMiddleware.run(rootSaga);
 

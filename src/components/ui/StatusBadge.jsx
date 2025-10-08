@@ -7,12 +7,14 @@ const StatusBadge = ({ status }) => {
     <span
       style={{
         display: "inline-block",
-        padding: "6px 14px",
-        borderRadius: "20px",
+        padding: "3px 8px", 
+        borderRadius: "10px", 
         fontWeight: "600",
-        fontSize: "0.9rem",
+        fontSize: "0.8rem", 
         color: "#fff",
         backgroundColor: statusColor,
+        minWidth: "55px", 
+        textAlign: "center", 
       }}
     >
       {status}
