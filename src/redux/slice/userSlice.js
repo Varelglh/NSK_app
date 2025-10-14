@@ -1,11 +1,11 @@
 import { createSlice } from "@reduxjs/toolkit";
-import { getUserPage, createUser, deleteUser } from "../action/userAction"; // ✅ tambahkan deleteUser
+import { getUserPage, createUser, deleteUser } from "../action/userAction"; 
 
 const initialState = {
   dataUserPage: null,      
   isFetchingUser: false,  
   isCreatingUser: false,  
-  isDeletingUser: false,   // ✅ tambahkan ini
+  isDeletingUser: false,   
   errorUser: null,         
 };
 
@@ -14,7 +14,7 @@ const userSlice = createSlice({
   initialState,
   reducers: {},
   extraReducers: (builder) => {
-    // ✅ FETCH (GET USER PAGE)
+    //  FETCH (GET USER PAGE)
     builder
       .addCase(getUserPage.pending, (state) => {
         state.isFetchingUser = true;
@@ -29,7 +29,7 @@ const userSlice = createSlice({
         state.errorUser = action.payload || "Gagal mengambil data user";
       });
 
-    // ✅ CREATE (REGISTER USER)
+    //  CREATE (REGISTER USER)
     builder
       .addCase(createUser.pending, (state) => {
         state.isCreatingUser = true;
@@ -51,7 +51,7 @@ const userSlice = createSlice({
         state.errorUser = action.payload || "Gagal menambah user";
       });
 
-    // ✅ DELETE USER
+    //  DELETE USER
     builder
       .addCase(deleteUser.pending, (state) => {
         state.isDeletingUser = true;

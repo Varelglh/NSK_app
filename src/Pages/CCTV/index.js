@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-
 import { Card, CardBody, CardHeader, Col, Container, Row } from "reactstrap";
 
 import Breadcrumbs from "../../components/Common/Breadcrumb";
@@ -8,72 +7,78 @@ import DataTableComponent from "../../components/DataTableComponent";
 import ButtonComponent from "../../components/ButtonComponent";
 import CCTVFormModal from "./cctvForm";
 import CCTVDetailModal from "./cctvDetail";
-import { getCameraPage } from "../../redux/action/cameraAction";
+
+import {
+  getCameraPage,
+  createCamera,
+  deleteCamera,
+} from "../../redux/action/cameraAction"; 
 
 const CCTV = () => {
   document.title = "NSK";
 
-  const [dataPatrol, setdataPatrol] = useState({
-    content: [
-      {
-        id: 1,
-        name: "CCTV-01",
-        location: "Area 1",
-        stream: "rtsp://10.10.0.11/stream/1",
-        registrationDate: "26 Jun 2025 00:00:00",
-      },
-      {
-        id: 2,
-        name: "CCTV-02",
-        location: "Area 2",
-        stream: "rtsp://10.10.0.11/stream/2",
-        registrationDate: "26 Jun 2025 00:00:00",
-      },
-      {
-        id: 3,
-        name: "CCTV-03",
-        location: "Area 3",
-        stream: "rtsp://10.10.0.11/stream/3",
-        registrationDate: "26 Jun 2025 00:00:00",
-      },
-      {
-        id: 4,
-        name: "CCTV-04",
-        location: "Area 4",
-        stream: "rtsp://10.10.0.11/stream/4",
-        registrationDate: "26 Jun 2025 00:00:00",
-      },
-    ],
-    totalElements: 3,
-  });
-
   const dispatch = useDispatch();
-  const { dataCameraPage, isFetchingCamera } = useSelector(
-    (state) => state.camera
-  );
+
+  const { dataCameraPage, isFetchingCamera, isCreatingCamera, isDeletingCamera } =
+    useSelector((state) => state.camera);
+
   const [selectedCCTVId, setSelectedCCTVId] = useState(null);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
-  const [selectedCCTV, setSelectedCCTV] = useState(null);
   const [isDetailOpen, setIsDetailOpen] = useState(false);
 
   const [page, setPage] = useState(0);
   const [countPerPage, setCountPerPage] = useState(10);
 
-  useEffect(() => {
-    dispatch(getCameraPage({ page: 0, size: 10 }));
-  }, []);
 
-  const handleSaveCCTV = (newData) => {
-    setdataPatrol((prev) => ({
-      ...prev,
-      content: [...prev.content, { id: prev.content.length + 1, ...newData }],
-    }));
+  useEffect(() => {
+    dispatch(getCameraPage({ page, size: countPerPage }));
+  }, [dispatch, page, countPerPage]);
+
+
+  const handleSaveCCTV = async (formData) => {
+    const payload = {
+      id: formData.id || null,
+      name: formData.name,
+      brand: formData.brand,
+      url: formData.url,
+      username: formData.username,
+      password: formData.password,
+      ipAddress: formData.ipAddress,
+      macAddress: formData.macAddress,
+      location: formData.location,
+      description: formData.description,
+      isActive: formData.isActive ?? true,
+    };
+
+    const res = await dispatch(createCamera(payload));
+
+    if (res.meta.requestStatus === "fulfilled") {
+      alert("✅ CCTV berhasil ditambahkan!");
+      dispatch(getCameraPage({ page, size: countPerPage }));
+      setIsCreateOpen(false);
+    } else {
+      alert("❌ Gagal menambahkan CCTV: " + res.payload);
+    }
   };
 
+
   const handleDelete = (row) => {
-    if (window.confirm(`Are you sure you want to delete ID: ${row.id}?`)) {
-      alert(`Delete button clicked for ID: ${row.id}`);
+    if (window.confirm(`Yakin ingin menghapus kamera: ${row.name}?`)) {
+      dispatch(deleteCamera(row.id))
+        .unwrap()
+        .then(() => {
+          alert("✅ CCTV berhasil dihapus!");
+          dispatch(getCameraPage({ page, size: countPerPage }));
+        })
+        .catch((err) => {
+          alert("❌ Gagal menghapus CCTV: " + err);
+        });
     }
+  };
+
+  const handleView = (row) => {
+    setSelectedCCTVId(row.id);
+    setIsDetailOpen(true);
   };
 
   const columns = [
@@ -86,7 +91,8 @@ const CCTV = () => {
     { name: "Active", selector: (row) => (row.isActive ? "Yes" : "No") },
     {
       name: "Created At",
-      selector: (row) => new Date(row.createdAt).toLocaleString(),
+      selector: (row) =>
+        row.createdAt ? new Date(row.createdAt).toLocaleString() : "-",
     },
     {
       name: "Action",
@@ -107,38 +113,30 @@ const CCTV = () => {
     },
   ];
 
-  const handleView = (row) => {
-    setSelectedCCTVId(row.id);
-    setIsDetailOpen(true);
-  };
   return (
     <React.Fragment>
       <div className="page-content">
-        <Container fluid={true}>
+        <Container fluid>
           <Row>
             <Col>
               <Breadcrumbs title="NSK" breadcrumbItem="CCTV" />
             </Col>
           </Row>
+
           <Row style={{ paddingTop: "15px", marginBottom: "15px" }}>
-            <Col xs={12} sm={12} md={12} lg={12}>
+            <Col xs={12}>
               <Card className="mb-3">
                 <CardHeader>
                   <Row>
-                    <Col xs={6} sm={6} md={6} lg={6}></Col>
-                    <Col
-                      xs={6}
-                      sm={6}
-                      md={6}
-                      lg={6}
-                      style={{ textAlign: "right", alignSelf: "center" }}
-                    >
+                    <Col xs={6}></Col>
+                    <Col xs={6} style={{ textAlign: "right" }}>
                       <ButtonComponent
                         onClick={() => setIsCreateOpen(true)}
                         color="white"
                         backgroundColor="#0076ff"
                         backgroundHover="#0056b3"
                         type="button"
+                        disabled={isCreatingCamera}
                       >
                         <i className="dripicons-plus me-1" />
                         Add New
@@ -146,6 +144,7 @@ const CCTV = () => {
                     </Col>
                   </Row>
                 </CardHeader>
+
                 <CardBody>
                   {isFetchingCamera ? (
                     <p>Loading data...</p>
@@ -157,7 +156,7 @@ const CCTV = () => {
                       totalRows={dataCameraPage?.totalElements || 0}
                       columns={columns}
                       setPage={setPage}
-                      isLoading={isFetchingCamera}
+                      isLoading={isFetchingCamera || isDeletingCamera}
                     />
                   )}
                 </CardBody>
@@ -167,11 +166,15 @@ const CCTV = () => {
         </Container>
       </div>
 
+      {/* Form Modal Create */}
       <CCTVFormModal
         isOpen={isCreateOpen}
         close={() => setIsCreateOpen(false)}
         onSave={handleSaveCCTV}
+        showFooter={false}
       />
+
+      {/* Modal Detail */}
       <CCTVDetailModal
         isOpen={isDetailOpen}
         close={() => setIsDetailOpen(false)}

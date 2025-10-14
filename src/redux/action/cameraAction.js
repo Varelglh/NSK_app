@@ -60,3 +60,59 @@ export const getCameraById = createAsyncThunk(
     }
   }
 );
+
+export const createCamera = createAsyncThunk(
+  "camera/create",
+  async (cameraData, thunkAPI) => {
+    const token = Cookies.get("token_nsk");
+
+    try {
+      const response = await fetch(`${API_MASTER}/api/camera/create`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(cameraData),
+      });
+
+      const result = await response.json();
+      if (response.ok) {
+        return result;
+      } else {
+        return thunkAPI.rejectWithValue(result.message || "Failed to create camera");
+      }
+    } catch (error) {
+      return thunkAPI.rejectWithValue(error.message);
+    }
+  }
+);
+
+export const deleteCamera = createAsyncThunk(
+  "camera/delete",
+  async (cameraId, thunkAPI) => {
+    const token = Cookies.get("token_nsk");
+
+    try {
+      const response = await fetch(
+        `${API_MASTER}/api/camera/delete/${cameraId}`,
+        {
+          method: "DELETE",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            Accept: "application/json",
+          },
+        }
+      );
+
+      if (response.ok) {
+        return cameraId; 
+      } else {
+        const result = await response.json();
+        return thunkAPI.rejectWithValue(result.message || "Failed to delete camera");
+      }
+    } catch (error) {
+      return thunkAPI.rejectWithValue(error.message);
+    }
+  }
+);

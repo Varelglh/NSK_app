@@ -2,16 +2,16 @@ import { createAsyncThunk } from "@reduxjs/toolkit";
 import { API_MASTER } from "../../constanst";
 import Cookies from "js-cookie";
 
-
+// Get User Page
 export const getUserPage = createAsyncThunk(
   "user/page",
   async (param, thunkAPI) => {
+    const token = Cookies.get("token_nsk");
+
     try {
-      const token = Cookies.get("token_nsk");
       const baseUrl = API_MASTER.replace("/master", "");
       const url = `${baseUrl}/account/api/user/page?page=${param.page}&size=${param.size}`;
-
-      console.log("📡 Fetching:", url);
+      console.log("📡 Fetching user data from:", url);
 
       const response = await fetch(url, {
         method: "GET",
@@ -25,94 +25,98 @@ export const getUserPage = createAsyncThunk(
         return thunkAPI.rejectWithValue("Unauthorized - token tidak valid");
       }
 
-      const result = await response.json().catch(() => null);
-
-      if (!result) {
-        return thunkAPI.rejectWithValue("Invalid JSON response");
-      }
-
+      const result = await response.json();
       console.log("✅ User data result:", result);
 
       if (response.ok && result.code === "200") {
-        return result.data; 
+        return result.data;
       } else {
-        return thunkAPI.rejectWithValue(result.message || "Gagal mengambil data user");
+        return thunkAPI.rejectWithValue(
+          result.message || "Gagal mengambil data user"
+        );
       }
     } catch (error) {
-      console.error("🔥 Error in getUserPage:", error);
-      return thunkAPI.rejectWithValue(error.message || "Terjadi kesalahan saat memuat data user");
+      console.error("🔥 Error getUserPage:", error);
+      return thunkAPI.rejectWithValue(
+        error.message || "Terjadi kesalahan saat memuat data user"
+      );
     }
   }
 );
 
-
+// Create User
 export const createUser = createAsyncThunk(
   "user/create",
   async (userData, thunkAPI) => {
     const token = Cookies.get("token_nsk");
-    const baseUrl = API_MASTER.replace("/api/master", "");
-    const url = `${baseUrl}/account/api/user/register`;
-
-    console.log("🚀 Creating user at:", url);
-
-    const payload = {
-      username: userData.username,
-      nik: userData.nik,
-      email: userData.email,
-      firstname: userData.firstname,
-      lastname: userData.lastname,
-      password: userData.password,
-      roleId: userData.roleId,
-    };
-
-    console.log("📦 Payload dikirim ke API:", JSON.stringify(payload, null, 2));
 
     try {
-      const res = await fetch(url, {
+      // 🔹 Pastikan base URL tidak double /api
+      const baseUrl = API_MASTER.replace("/master", "");
+      const url = `${baseUrl}/account/api/user/register`;
+
+      console.log("🚀 Creating user at:", url);
+
+      // 🔹 Payload sesuai struktur API backend
+      const payload = {
+        username: userData.username,
+        nik: userData.nik,
+        email: userData.email,
+        firstname: userData.firstname,
+        lastname: userData.lastname,
+        password: userData.password,
+        roleId: userData.roleId,
+      };
+
+      console.log("📦 Payload dikirim ke API:", payload);
+
+      const response = await fetch(url, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
+          Accept: "application/json",
         },
         body: JSON.stringify(payload),
       });
 
-      const result = await res.json();
+      // 🔹 Parse hasil API
+      const result = await response.json().catch(() => null);
       console.log("🟢 Create User Result:", result);
 
-      if (res.ok && (result.code === "200" || result.status === 200)) {
+      // 🔹 Kondisi sukses
+      if (response.ok && (result?.code === "200" || result?.status === 200)) {
         return result.data;
       }
 
-      // ❌ Kalau error 422 atau lainnya
-      if (result.code === "422" || res.status === 422) {
-        const msg =
-          result.data || result.message || "Data tidak valid (Unprocessable Entity)";
-        return thunkAPI.rejectWithValue(msg);
-      }
-
-      // ❌ Error umum
-      const msg = result.message || result.error || "Gagal membuat user";
-      return thunkAPI.rejectWithValue(msg);
-    } catch (err) {
-      console.error("🔥 Error createUser:", err);
-      return thunkAPI.rejectWithValue(err.message || "Terjadi kesalahan pada server");
+      // 🔹 Kondisi gagal
+      const message =
+        result?.message ||
+        result?.error ||
+        "Gagal membuat user (response tidak sesuai format)";
+      return thunkAPI.rejectWithValue(message);
+    } catch (error) {
+      console.error("🔥 Error createUser:", error);
+      return thunkAPI.rejectWithValue(
+        error.message || "Terjadi kesalahan saat membuat user"
+      );
     }
   }
 );
 
-//DELETE USER (dengan URL baru)
+// Delete User
 export const deleteUser = createAsyncThunk(
   "user/delete",
   async (userId, thunkAPI) => {
     const token = Cookies.get("token_nsk");
-    const baseUrl = API_MASTER.replace("/master", "");
-    const url = `${baseUrl}/account/api/user/delete/${userId}`; // ✅ URL kamu yang benar
-
-    console.log("🗑️ Deleting user at:", url);
 
     try {
-      const res = await fetch(url, {
+      const baseUrl = API_MASTER.replace("/master", "");
+      const url = `${baseUrl}/account/api/user/delete/${userId}`;
+
+      console.log("🗑️ Deleting user at:", url);
+
+      const response = await fetch(url, {
         method: "DELETE",
         headers: {
           Authorization: `Bearer ${token}`,
@@ -120,19 +124,21 @@ export const deleteUser = createAsyncThunk(
         },
       });
 
-      const result = await res.json();
+      const result = await response.json();
       console.log("🟢 Delete User Result:", result);
 
-      if (res.ok && (result.code === "200" || result.status === 200)) {
-        return userId; // ✅ Return id supaya bisa difilter di slice
+      if (response.ok && (result.code === "200" || result.status === 200)) {
+        return userId;
       } else {
-        const msg = result.message || "Gagal menghapus user";
-        return thunkAPI.rejectWithValue(msg);
+        return thunkAPI.rejectWithValue(
+          result.message || "Gagal menghapus user"
+        );
       }
-    } catch (err) {
-      console.error("🔥 Error deleteUser:", err);
-      return thunkAPI.rejectWithValue(err.message);
+    } catch (error) {
+      console.error("🔥 Error deleteUser:", error);
+      return thunkAPI.rejectWithValue(
+        error.message || "Terjadi kesalahan saat menghapus user"
+      );
     }
   }
 );
-
