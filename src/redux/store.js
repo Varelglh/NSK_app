@@ -6,6 +6,7 @@ import rootSaga from "../store/sagas";
 import authReducer from "./slice/authSlice";
 import cameraReducer from "./slice/cameraSlice";
 import userReducer from "./slice/userSlice"; 
+import channelReducer from "./slice/channelSlice";
 
 
 import Layout from "../store/layout/reducer";
@@ -21,6 +22,7 @@ const store = configureStore({
     auth: authReducer,
     camera: cameraReducer,
     user: userReducer,
+    channel: channelReducer,
     Layout,
     forgetPassword,
     login,

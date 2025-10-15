@@ -1,91 +1,78 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
 
-import { Card, CardBody, CardHeader, Col, Container, Row } from "reactstrap";
-
+import { Card, CardBody, Col, Container, Row } from "reactstrap";
 import Breadcrumbs from "../../components/Common/Breadcrumb";
 import DataTableComponent from "../../components/DataTableComponent";
 import ChannelSubModal from "./ChannelSub";
 
+import {
+  getChannelPage,
+  getChannelById,
+} from "../../redux/action/channelAction";
+
 const Channel = () => {
   document.title = "NSK";
 
-  const [dataPatrol, setdataPatrol] = useState({
-    content: [
-      {
-        id: 1,
-        name: "Ch-01",
-        cctv: "CCTV-01",
-        status: "Active",
-        subscriptionDate: "26 Jun 2025 00:00:00",
-      },
-      {
-        id: 2,
-        name: "Ch-02",
-        cctv: "CCTV-02",
-        status: "Active",
-        subscriptionDate: "26 Jun 2025 00:00:00",
-      },
-      {
-        id: 3,
-        name: "Ch-03",
-        cctv: "CCTV-03",
-        status: "Paused",
-        subscriptionDate: "26 Jun 2025 00:00:00",
-      },
-      {
-        id: 4,
-        name: "Ch-04",
-        cctv: "CCTV-04",
-        status: "Active",
-        subscriptionDate: "26 Jun 2025 00:00:00",
-      },
-    ],
-    totalElements: 3,
-  });
+  const dispatch = useDispatch();
+  const { dataChannelPage, isFetchingChannel } = useSelector(
+    (state) => state.channel
+  );
 
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [selectedChannel, setSelectedChannel] = useState (null);
+  const [selectedChannel, setSelectedChannel] = useState(null);
+
+  const [page, setPage] = useState(0);
+  const [countPerPage, setCountPerPage] = useState(10);
+
+
+  useEffect(() => {
+    dispatch(getChannelPage({ page: 0, size: 10 }));
+  }, [dispatch]);
 
   const handleUpdateChannel = (updateData) => {
-  setdataPatrol((prev) => ({
-    ...prev,
-    content: prev.content.map((item) =>
-      item.id === updateData.id ? { ...item, ...updateData } : item
-      ),
-    }));
+    console.log("🔧 Channel updated:", updateData);
   };
 
-
-  const handleUpdate = (row) => {
-  setSelectedChannel(row);   // simpan data yang dipilih
-  setIsModalOpen(true);  // buka modal update
-  };
-
-
-  const handleView = (row) => {
+  const handleView = async (row) => {
     setSelectedChannel(row);
     setIsModalOpen(true);
+
+    dispatch(getChannelById(row.channelId || row.id));
   };
 
   const columns = [
     {
       name: "Name",
-      selector: (row) => row.name,
+      selector: (row) => row.channelName || row.name || "-",
       sortable: true,
     },
     {
       name: "CCTV",
-      selector: (row) => row.cctv,
+      selector: (row) => row.cameraId || "-",
       sortable: true,
     },
     {
       name: "Status",
-      selector: (row) => row.status,
+      selector: (row) =>
+        row.status || row.isActive ? row.status || "Active" : "Inactive",
       sortable: true,
     },
     {
       name: "Subscription Date",
-      selector: (row) => row.subscriptionDate,
+      selector: (row) => {
+        if (!row.subscriptionDate) return "-";
+        const date = new Date(row.subscriptionDate);
+        const formattedDate = date.toLocaleDateString("id-ID", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+        });
+        const time = date
+          .toLocaleTimeString("en-GB", { hour12: false }) 
+          .replace(/\./g, ":"); 
+        return `${formattedDate} ${time}`;
+      },
       sortable: true,
     },
     {
@@ -104,8 +91,7 @@ const Channel = () => {
       button: true,
     },
   ];
-  const [page, setPage] = useState(1);
-  const [countPerPage, setCountPerPage] = useState(10);
+
   return (
     <React.Fragment>
       <div className="page-content">
@@ -119,25 +105,39 @@ const Channel = () => {
             <Col xs={12} sm={12} md={12} lg={12}>
               <Card className="mb-3">
                 <CardBody>
-                  <DataTableComponent
-                    data={dataPatrol}
-                    page={page}
-                    countPerPage={countPerPage}
-                    columns={columns}
-                    setPage={setPage}
-                  />
+                  {isFetchingChannel ? (
+                    <p>Loading data...</p>
+                  ) : (
+                    <DataTableComponent
+                      data={{
+                        content:
+                          dataChannelPage?.data ||
+                          dataChannelPage?.content ||
+                          [],
+                        totalElements:
+                          dataChannelPage?.totalElements ||
+                          dataChannelPage?.data?.length ||
+                          0,
+                      }}
+                      page={page}
+                      countPerPage={countPerPage}
+                      columns={columns}
+                      setPage={setPage}
+                    />
+                  )}
                 </CardBody>
               </Card>
             </Col>
           </Row>
         </Container>
       </div>
+
       {selectedChannel && (
         <ChannelSubModal
           isOpen={isModalOpen}
           toggle={() => setIsModalOpen(false)}
           channelData={selectedChannel}
-          onUpdate={handleUpdateChannel}   // 👉 fungsi ini dipakai disini
+          onUpdate={handleUpdateChannel}
         />
       )}
     </React.Fragment>

@@ -5,9 +5,7 @@ import Cookies from "js-cookie";
 export const getCameraPage = createAsyncThunk(
   "camera/page",
   async (param, thunkAPI) => {
-    // Ambil token dari cookies langsung
     const token = Cookies.get("token_nsk");
-
     const respone = await fetch(
       `${API_MASTER}/api/camera/page?page=${param.page}&size=${param.size}`,
       {
