@@ -6,10 +6,7 @@ import Breadcrumbs from "../../components/Common/Breadcrumb";
 import DataTableComponent from "../../components/DataTableComponent";
 import ChannelSubModal from "./ChannelSub";
 
-import {
-  getChannelPage,
-  getChannelById,
-} from "../../redux/action/channelAction";
+import { getChannelPage, getChannelById } from "../../redux/action/channelAction";
 
 const Channel = () => {
   document.title = "NSK";
@@ -25,7 +22,6 @@ const Channel = () => {
   const [page, setPage] = useState(0);
   const [countPerPage, setCountPerPage] = useState(10);
 
-
   useEffect(() => {
     dispatch(getChannelPage({ page: 0, size: 10 }));
   }, [dispatch]);
@@ -35,10 +31,34 @@ const Channel = () => {
   };
 
   const handleView = async (row) => {
-    setSelectedChannel(row);
-    setIsModalOpen(true);
+    const channelId =
+      row?.id ||
+      row?.channelId ||
+      row?.cameraId ||
+      row?.name ||
+      row?.channelName;
 
-    dispatch(getChannelById(row.channelId || row.id));
+    if (!channelId) {
+      console.warn("⚠️ Tidak ada ID channel ditemukan pada row:", row);
+      return;
+    }
+
+    try {
+      console.log("🔍 Fetching channel detail for:", channelId);
+      const result = await dispatch(getChannelById(channelId)).unwrap();
+      if (result) {
+        console.log("✅ Channel detail loaded:", result);
+        setSelectedChannel({
+          ...row,
+          id: channelId,
+          cameraId: result.cameraId || row.cameraId || "",
+          channelName: result.channelName || row.channelName || result.id || "",
+        });
+        setIsModalOpen(true);
+      }
+    } catch (error) {
+      console.error("❌ Gagal mengambil detail channel:", error);
+    }
   };
 
   const columns = [
@@ -69,8 +89,8 @@ const Channel = () => {
           year: "numeric",
         });
         const time = date
-          .toLocaleTimeString("en-GB", { hour12: false }) 
-          .replace(/\./g, ":"); 
+          .toLocaleTimeString("en-GB", { hour12: false })
+          .replace(/\./g, ":");
         return `${formattedDate} ${time}`;
       },
       sortable: true,
@@ -101,6 +121,7 @@ const Channel = () => {
               <Breadcrumbs title="NSK" breadcrumbItem="Channel" />
             </Col>
           </Row>
+
           <Row style={{ paddingTop: "15px", marginBottom: "15px" }}>
             <Col xs={12} sm={12} md={12} lg={12}>
               <Card className="mb-3">
@@ -131,9 +152,9 @@ const Channel = () => {
           </Row>
         </Container>
       </div>
-
       {selectedChannel && (
         <ChannelSubModal
+          key={`${selectedChannel.id}-${isModalOpen}`}
           isOpen={isModalOpen}
           toggle={() => setIsModalOpen(false)}
           channelData={selectedChannel}

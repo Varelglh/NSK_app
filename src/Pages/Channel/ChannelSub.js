@@ -1,31 +1,33 @@
 import React, { useState, useEffect } from "react";
 import { FormGroup, Label, Input } from "reactstrap";
-import { useNavigate } from "react-router-dom";
-import { useDispatch, useSelector } from "react-redux"; // ✅ tambahkan ini
+import { useDispatch, useSelector } from "react-redux";
 import ButtonComponent from "../../components/ButtonComponent";
 import ModalComponent from "../../components/ModalComponent";
-import DetectionConfig from "../Channel/ChannerConf";
-import { getChannelById } from "../../redux/action/channelAction"; // ✅ import action redux
+import DetectionConfig from "./ChannelConf";
+import {
+  getChannelById,
+  getCameraList,
+  updateChannelSubscription,
+  getChannelPage,
+} from "../../redux/action/channelAction";
 
-const ChannelSubModal = ({ isOpen, toggle, channelData }) => { // ✅ rename prop biar sama kayak parent
-  const navigate = useNavigate();
+const ChannelSubModal = ({ isOpen, toggle, channelData }) => {
   const dispatch = useDispatch();
-
-  // ✅ ambil data detail channel dari redux
-  const { dataChannelById, isFetchingChannelDetail } = useSelector(
+  const { dataByIdChannel, isFetchingChannelDetail, cameraList } = useSelector(
     (state) => state.channel
   );
 
   const [channelName, setChannelName] = useState("");
-  const [cctv, setCctv] = useState("");
+  const [cctvId, setCctvId] = useState("");
   const [activeDetection, setActiveDetection] = useState({
     barehand: false,
     lingering: false,
     indicatorLamp: false,
   });
+  const [isSaving, setIsSaving] = useState(false);
 
-  // 🔹 state popup config
-  const [openConfig, setOpenConfig] = useState(false);
+  // state 
+  const [showConfig, setShowConfig] = useState(false);
   const [configType, setConfigType] = useState("");
 
   const detectionOptions = [
@@ -34,158 +36,215 @@ const ChannelSubModal = ({ isOpen, toggle, channelData }) => { // ✅ rename pro
     { key: "indicatorLamp", label: "💡 Indicator Lamp" },
   ];
 
-  // ✅ Ambil detail channel dari API saat modal dibuka
   useEffect(() => {
     if (isOpen && channelData?.id) {
       dispatch(getChannelById(channelData.id));
+      dispatch(getCameraList());
     }
-  }, [isOpen, channelData, dispatch]);
+  }, [isOpen, channelData?.id, dispatch]);
 
-  // ✅ Update state lokal setelah data dari API sudah diterima
+  //  Update state 
   useEffect(() => {
-    if (dataChannelById) {
-      setChannelName(dataChannelById.name || "");
-      setCctv(dataChannelById.cctv || "");
+    if (dataByIdChannel && Object.keys(dataByIdChannel).length > 0) {
+      const channelIdentifier =
+        dataByIdChannel.channelId ||
+        dataByIdChannel.id ||
+        dataByIdChannel.name ||
+        "";
+
+      setChannelName(channelIdentifier);
+      setCctvId(dataByIdChannel.cameraId || "");
       setActiveDetection(
-        dataChannelById.activeDetection || {
+        dataByIdChannel.activeDetection || {
           barehand: false,
           lingering: false,
           indicatorLamp: false,
         }
       );
     }
-  }, [dataChannelById]);
+  }, [dataByIdChannel]);
 
-  const handleCheckboxChange = (e) => {
-    const { name, checked } = e.target;
-    setActiveDetection((prev) => ({ ...prev, [name]: checked }));
-  };
+  const handleCctvChange = (e) => setCctvId(e.target.value);
 
   const handleConfigClick = (type) => {
     setConfigType(type);
-    setOpenConfig(true);
+    setShowConfig(true); 
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    const updated = { name: channelName, cctv, activeDetection };
-    console.log("✅ Updated Channel", updated);
-    toggle();
+    setIsSaving(true);
+
+    const updatedData = {
+      channelId: channelName,
+      channelName: `Channel slot ${channelName.slice(-1) || ""}`,
+      description: `Update subscription for ${channelName}`,
+      cameraId: cctvId,
+      subscriptionStart: "2025-09-17 00:00:00",
+      subscriptionEnd: "2025-09-19 00:00:00",
+      detections: [
+        {
+          name: "Barehand",
+          description: "test deteksi barehand",
+          targetTime: 60,
+          extraTime: 15,
+          roi: { x_axis: 200, y_axis: 100, orderNum: 1 },
+        },
+        {
+          name: "Lingering",
+          description: "test deteksi lingering",
+          targetTime: 50,
+          extraTime: 15,
+          roi: { x_axis: 300, y_axis: 100, orderNum: 2 },
+        },
+      ],
+    };
+
+    console.log("📤 Sending update:", JSON.stringify(updatedData, null, 2));
+
+    try {
+      await dispatch(
+        updateChannelSubscription({
+          id: channelData?.id,
+          data: updatedData,
+        })
+      ).unwrap();
+
+      alert("✅ Data channel berhasil diperbarui!");
+      await dispatch(getChannelById(channelData?.id));
+      await dispatch(getChannelPage({ page: 0, size: 10 }));
+      toggle();
+    } catch (error) {
+      console.error("❌ Failed to update channel:", error);
+      alert("❌ Gagal memperbarui data channel!");
+    } finally {
+      setIsSaving(false);
+    }
   };
 
-  return (
-    <>
-      {/* 🔹 Modal Utama */}
+  if (showConfig) {
+    return (
       <ModalComponent
         isOpen={isOpen}
-        close={toggle}
-        title="Channel Subscription"
-        showFooter={false}
-      >
-        {isFetchingChannelDetail ? (
-          <p>Loading channel detail...</p>
-        ) : (
-          <form id="channelForm" onSubmit={handleSubmit}>
-            {/* Channel Name */}
-            <FormGroup>
-              <Label for="channelName" className="fw-bold">
-                Channel Name <span className="text-danger">*</span>
-              </Label>
-              <Input
-                id="channelName"
-                type="text"
-                value={channelName}
-                onChange={(e) => setChannelName(e.target.value)}
-                required
-                className="rounded-pill shadow-sm"
-              />
-            </FormGroup>
-
-            {/* CCTV */}
-            <FormGroup>
-              <Label for="cctv" className="fw-bold">
-                CCTV <span className="text-danger">*</span>
-              </Label>
-              <Input
-                id="cctv"
-                type="select"
-                value={cctv}
-                onChange={(e) => setCctv(e.target.value)}
-                required
-                className="rounded-pill shadow-sm"
-              >
-                <option value="" disabled>
-                  Select CCTV
-                </option>
-                {["CCTV-01", "CCTV-02", "CCTV-03"].map((cam) => (
-                  <option key={cam} value={cam}>
-                    {cam}
-                  </option>
-                ))}
-              </Input>
-            </FormGroup>
-
-            {/* Active Detection */}
-            <FormGroup>
-              <Label className="fw-bold">Active Detection</Label>
-              <div className="d-flex flex-row gap-4 mt-2">
-                {detectionOptions.map(({ key, label }) => (
-                  <div key={key} className="d-flex align-items-center gap-2">
-                    <Label className="form-check-label" for={key}>
-                      {label}
-                    </Label>
-                    <ButtonComponent
-                      color="white"
-                      backgroundColor="#2563eb"
-                      backgroundHover="#1d4ed8"
-                      size="sm"
-                      onClick={() => handleConfigClick(key)}
-                    >
-                      ⚙️
-                    </ButtonComponent>
-                  </div>
-                ))}
-              </div>
-            </FormGroup>
-
-            {/* Actions */}
-            <div className="d-flex justify-content-end gap-2 mt-3">
-              <ButtonComponent
-                color="white"
-                backgroundColor="#F00"
-                backgroundHover="#b50407"
-                onClick={toggle}
-              >
-                Cancel
-              </ButtonComponent>
-              <ButtonComponent
-                color="white"
-                backgroundColor="#34C759"
-                backgroundHover="#2c9346"
-                type="submit"
-              >
-                Save
-              </ButtonComponent>
-            </div>
-          </form>
-        )}
-      </ModalComponent>
-
-      {/* 🔹 Modal Config */}
-      <ModalComponent
-        isOpen={openConfig}
-        close={() => setOpenConfig(false)}
+        close={() => {
+          setShowConfig(false);
+          setConfigType("");
+        }}
         title={`Config: ${configType}`}
         showFooter={false}
       >
         <DetectionConfig
           type={configType}
+          channelId={channelData?.id}
           channelName={channelName}
-          cctv={cctv}
-          onClose={() => setOpenConfig(false)}
+          cctv={cctvId}
+          onClose={() => setShowConfig(false)}
         />
       </ModalComponent>
-    </>
+    );
+  }
+
+  return (
+    <ModalComponent
+      isOpen={isOpen}
+      close={toggle}
+      title="Channel Subscription"
+      showFooter={false}
+    >
+      {isFetchingChannelDetail && !dataByIdChannel ? (
+        <p>Loading channel detail...</p>
+      ) : (
+        <form id="channelForm" onSubmit={handleSubmit}>
+          
+          {/* Channel Name */}
+          <FormGroup>
+            <Label for="channelName" className="fw-bold">
+              Channel Name <span className="text-danger">*</span>
+            </Label>
+            <Input
+              id="channelName"
+              type="text"
+              value={channelName}
+              readOnly
+              disabled
+              className="rounded-pill shadow-sm bg-light"
+              style={{ cursor: "not-allowed" }}
+            />
+          </FormGroup>
+
+          {/* CCTV Dropdown */}
+          <FormGroup>
+            <Label for="cctv" className="fw-bold">
+              CCTV <span className="text-danger">*</span>
+            </Label>
+            <Input
+              id="cctv"
+              type="select"
+              value={cctvId}
+              onChange={handleCctvChange}
+              required
+              className="rounded-pill shadow-sm"
+            >
+              <option value="" disabled>
+                Select CCTV
+              </option>
+              {cameraList?.map((cam) => (
+                <option key={cam.id} value={cam.id}>
+                  {cam.id}
+                </option>
+              ))}
+            </Input>
+          </FormGroup>
+
+          {/* Active Detection */}
+          <FormGroup>
+            <Label className="fw-bold">Active Detection</Label>
+            <div className="d-flex flex-row flex-wrap gap-4 mt-2">
+              {detectionOptions.map(({ key, label }) => (
+                <div
+                  key={key}
+                  className="d-flex align-items-center justify-content-between border rounded-pill px-3 py-2 shadow-sm bg-light"
+                  style={{ minWidth: "210px" }}
+                >
+                  <span>{label}</span>
+                  <ButtonComponent
+                    type="button"
+                    color="white"
+                    backgroundColor="#2563eb"
+                    backgroundHover="#1d4ed8"
+                    size="sm"
+                    onClick={() => handleConfigClick(key)}
+                  >
+                    ⚙️  
+                  </ButtonComponent>
+                </div>
+              ))}
+            </div>
+          </FormGroup>
+
+          {/* Action Buttons */}
+          <div className="d-flex justify-content-end gap-2 mt-3">
+            <ButtonComponent
+              color="white"
+              backgroundColor="#F00"
+              backgroundHover="#b50407"
+              onClick={toggle}
+            >
+              Cancel
+            </ButtonComponent>
+            <ButtonComponent
+              color="white"
+              backgroundColor="#34C759"
+              backgroundHover="#2c9346"
+              type="submit"
+              disabled={isSaving}
+            >
+              {isSaving ? "Saving..." : "Save"}
+            </ButtonComponent>
+          </div>
+        </form>
+      )}
+    </ModalComponent>
   );
 };
 
