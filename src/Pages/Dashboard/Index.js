@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 
 import { Card, CardBody, Col, Container, Row } from "reactstrap";
 
@@ -6,32 +6,32 @@ import Breadcrumbs from "../../components/Common/Breadcrumb";
 import ChannelTable from "./component/ChannelTable";
 import TopDetected from "./component/TopDetected";
 import AnalyticGraph from "./component/AnalyticGraph";
+import { useDispatch, useSelector } from "react-redux";
+import { getTotalChannel } from "../../redux/action/dashboardAction";
 
 const Dashboard = () => {
   document.title = "NSK";
+  const dispatch = useDispatch();
+  const { totalChannel, isLoadingTotalChannel } = useSelector(
+    (state) => state.dashboard
+  );
+
+  useEffect(() => {
+    dispatch(getTotalChannel());
+  }, [dispatch]);
 
   const now = new Date();
-  const monthNames = [
-    "Januari",
-    "Februari",
-    "Maret",
-    "April",
-    "Mei",
-    "Juni",
-    "Juli",
-    "Agustus",
-    "September",
-    "Oktober",
-    "November",
-    "Desember",
-  ];
-  const currentMonth = monthNames[now.getMonth()];
   const currentYear = now.getFullYear();
+  const currentMonth = now.toISOString().slice(0, 7);
+  const currentDate = now.toISOString().slice(0, 10);
 
   const [filter, setFilter] = useState({
     period: "Monthly",
-    month: `${currentMonth} ${currentYear}`,
+    dataDate: currentDate,
+    dataMonth: currentMonth,
+    dataYear: currentYear,
   });
+
   return (
     <React.Fragment>
       <div className="page-content">
@@ -43,6 +43,7 @@ const Dashboard = () => {
           </Row>
           <Row className="mt-3" style={{ paddingBottom: "15px" }}>
             <Col xs={6} sm={6} md={6} lg={6}></Col>
+
             <Col xs={3} sm={3} md={3} lg={3}>
               <select
                 value={filter.period}
@@ -51,24 +52,52 @@ const Dashboard = () => {
                 }
                 className="form-select"
               >
+                <option value="Daily">Daily</option>
                 <option value="Monthly">Monthly</option>
-                <option value="Weekly">Weekly</option>
+                <option value="Yearly">Yearly</option>
               </select>
             </Col>
+
             <Col xs={3} sm={3} md={3} lg={3}>
-              <select
-                value={filter.month}
-                onChange={(e) =>
-                  setFilter({ ...filter, month: e.target.value })
-                }
-                className="form-select"
-              >
-                {monthNames.map((m, i) => (
-                  <option key={i} value={`${m} ${currentYear}`}>
-                    {m} {currentYear}
-                  </option>
-                ))}
-              </select>
+              {filter.period === "Daily" && (
+                <input
+                  type="date"
+                  className="form-control"
+                  value={filter.dataDate}
+                  onChange={(e) =>
+                    setFilter({ ...filter, dataDate: e.target.value })
+                  }
+                />
+              )}
+
+              {filter.period === "Monthly" && (
+                <input
+                  type="month"
+                  className="form-control"
+                  value={filter.dataMonth}
+                  onChange={(e) =>
+                    setFilter({ ...filter, dataMonth: e.target.value })
+                  }
+                />
+              )}
+
+              {filter.period === "Yearly" && (
+                <select
+                  className="form-select"
+                  value={filter.dataYear}
+                  onChange={(e) =>
+                    setFilter({ ...filter, dataYear: e.target.value })
+                  }
+                >
+                  {Array.from({ length: 5 }, (_, i) => currentYear - i).map(
+                    (year) => (
+                      <option key={year} value={year}>
+                        {year}
+                      </option>
+                    )
+                  )}
+                </select>
+              )}
             </Col>
           </Row>
           <Row>
@@ -76,7 +105,11 @@ const Dashboard = () => {
               <Card>
                 <CardBody style={{ textAlign: "center" }}>
                   <h5>Total Channel</h5>
-                  <h3>8/9</h3>
+                  {isLoadingTotalChannel ? (
+                    <h3>Loading...</h3>
+                  ) : (
+                    <h3>{totalChannel}</h3>
+                  )}
                 </CardBody>
               </Card>
             </Col>

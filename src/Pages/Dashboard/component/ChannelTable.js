@@ -1,36 +1,53 @@
-import React, { useState } from "react";
+import { useEffect } from "react";
 import DataTableComponent from "../../../components/DataTableComponent";
 import { Card, CardBody, CardHeader } from "reactstrap";
+import { useDispatch, useSelector } from "react-redux";
+import { getChannelList } from "../../../redux/action/dashboardAction";
 
 const ChannelTable = ({ filter }) => {
-  const [channelData] = useState({
-    content: [
-      {
-        id: "CH-001",
-        camera: "CCTV01",
-        patrol: "-",
-        detection: { barehand: 8, lingering: 6, indicatorLamp: 8 },
-      },
-      {
-        id: "CH-002",
-        camera: "CCTV02",
-        patrol: "Patrol-01 PIC: Lutfan",
-        detection: { barehand: 10, lingering: 3, indicatorLamp: 2 },
-      },
-      {
-        id: "CH-003",
-        camera: "CCTV03",
-        patrol: "-",
-        detection: { barehand: 6, lingering: 2, indicatorLamp: 4 },
-      },
-    ],
-    totalElements: 3,
-  });
+  const dispatch = useDispatch();
+  const { channelList, isLoadingChannelList } = useSelector(
+    (state) => state.dashboard
+  );
+
+  useEffect(() => {
+    let params = {
+      jenis: "",
+      dataDate: "",
+      dataMonth: "",
+      dataYear: "",
+    };
+
+    if (filter.period === "Daily") {
+      params = {
+        jenis: "daily",
+        dataDate: filter.dataDate,
+        dataMonth: "",
+        dataYear: "",
+      };
+    } else if (filter.period === "Monthly") {
+      params = {
+        jenis: "monthly",
+        dataDate: "",
+        dataMonth: filter.dataMonth,
+        dataYear: "",
+      };
+    } else if (filter.period === "Yearly") {
+      params = {
+        jenis: "yearly",
+        dataDate: "",
+        dataMonth: "",
+        dataYear: filter.dataYear,
+      };
+    }
+
+    dispatch(getChannelList(params));
+  }, [dispatch, filter]);
 
   const columns = [
     {
       name: "Channel",
-      selector: (row) => row.id,
+      selector: (row) => row.channel,
       sortable: true,
     },
     {
@@ -40,18 +57,28 @@ const ChannelTable = ({ filter }) => {
     },
     {
       name: "Patrol Schedule",
-      selector: (row) => row.patrol,
+      selector: (row) => row.patrolSchedule || "-",
       sortable: true,
     },
     {
       name: "Detection",
-      cell: (row) => (
-        <div>
-          <div>Barehand: {row.detection.barehand}</div>
-          <div>Lingering: {row.detection.lingering}</div>
-          <div>Indicator Lamp: {row.detection.indicatorLamp}</div>
-        </div>
-      ),
+      cell: (row) => {
+        const barehand =
+          row.detections?.find((d) => d.name === "Barehand")?.jumlah || 0;
+        const lingering =
+          row.detections?.find((d) => d.name === "Lingering")?.jumlah || 0;
+        const indicatorLamp =
+          row.detections?.find((d) => d.name === "Machine Indicator Lamp")
+            ?.jumlah || 0;
+
+        return (
+          <div>
+            <div>Barehand: {barehand}</div>
+            <div>Lingering: {lingering}</div>
+            <div>Indicator Lamp: {indicatorLamp}</div>
+          </div>
+        );
+      },
     },
   ];
 
@@ -59,13 +86,20 @@ const ChannelTable = ({ filter }) => {
     <Card className="mb-1">
       <CardHeader>Channel Table</CardHeader>
       <CardBody>
-        <DataTableComponent
-          data={channelData}
-          columns={columns}
-          page={1}
-          countPerPage={10}
-          setPage={() => {}}
-        />
+        {isLoadingChannelList ? (
+          <div>Loading...</div>
+        ) : (
+          <DataTableComponent
+            data={{
+              content: channelList || [],
+              totalElements: channelList?.length || 0,
+            }}
+            columns={columns}
+            page={1}
+            countPerPage={10}
+            setPage={() => {}}
+          />
+        )}
       </CardBody>
     </Card>
   );
