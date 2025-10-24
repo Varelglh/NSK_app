@@ -1,42 +1,49 @@
-import React, { useState } from "react";
-
-import { Card, CardBody, CardHeader, Col, Container, Row } from "reactstrap";
-
+import React, { useState, useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { Card, CardBody, Col, Container, Row } from "reactstrap";
 import Breadcrumbs from "../../components/Common/Breadcrumb";
 import DataTableComponent from "../../components/DataTableComponent";
+import LiveDetailModal from "./LiveDetail";
+import { getReportLiveMonitoring } from "../../redux/action/reportLiveAction";
 
 const ReportLiveMonitoring = () => {
   document.title = "NSK";
 
-  const [dataPatrol, setdataPatrol] = useState({
-    content: [
-      {
-        id: 1,
-        channel: "ch-01",
-        CCTV: "CCTV-1",
-        monitoring: "20 Juli 2025",
-        lastDetection: "20 Juli 2025",
-      },
-      {
-        id: 2,
-        channel: "ch-02",
-        CCTV: "CCTV-2",
-        monitoring: "26 Juli 2025",
-        lastDetection: "26 Juli 2025",
-      },
-      {
-        id: 3,
-        channel: "ch-03",
-        CCTV: "CCTV-3",
-        monitoring: "27 Juli 2025",
-        lastDetection: "27 Juli 2025",
-      },
-    ],
-    totalElements: 3,
-  });
+  const dispatch = useDispatch();
+  const { dataReportLive, isFetchingReportLive, errorReportLive } = useSelector(
+    (state) => state.reportLive
+  );
+
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [selectedChannel, setSelectedChannel] = useState(null);
+  const [page, setPage] = useState(1);
+  const [countPerPage, setCountPerPage] = useState(10);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const resultAction = await dispatch(
+          getReportLiveMonitoring({ channelId: "", cameraId: "" })
+        );
+
+        if (getReportLiveMonitoring.fulfilled.match(resultAction)) {
+          console.log("✅ Data fetched from API:", resultAction.payload);
+        } else {
+          console.warn("⚠️ No data fetched or request failed:", resultAction.payload);
+        }
+      } catch (error) {
+        console.error("❌ Fetch error:", error);
+      }
+    };
+
+    fetchData();
+  }, [dispatch]);
+
+  const toggleModal = () => setIsModalOpen(!isModalOpen);
 
   const handleView = (row) => {
-    alert(`View button clicked for ID: ${row.id}`);
+    setSelectedChannel(row);
+    setIsModalOpen(true);
   };
 
   const handleDelete = (row) => {
@@ -46,24 +53,16 @@ const ReportLiveMonitoring = () => {
   };
 
   const columns = [
-    {
-      name: "Channel",
-      selector: (row) => row.channel,
-      sortable: true,
-    },
-    {
-      name: "CCTV",
-      selector: (row) => row.CCTV,
-      sortable: true,
-    },
+    { name: "Channel ID", selector: (row) => row.channelId || "-", sortable: true },
+    { name: "Camera ID", selector: (row) => row.cameraId || "-", sortable: true },
     {
       name: "Monitoring Started",
-      selector: (row) => row.monitoring,
+      selector: (row) => row.monitoringStarted || "-",
       sortable: true,
     },
     {
-      name: "Last Detection",
-      selector: (row) => row.lastDetection,
+      name: "Last Detected",
+      selector: (row) => row.lastDetected || "-",
       sortable: true,
     },
     {
@@ -88,52 +87,53 @@ const ReportLiveMonitoring = () => {
     },
   ];
 
-  const [page, setPage] = useState(1);
-  const [countPerPage, setCountPerPage] = useState(10);
+  const tableData = dataReportLive || { content: [], totalElements: 0 };
+  console.log("🧾 Final Table Data:", tableData.content);
+
   return (
-    <React.Fragment>
-      <div className="page-content">
-        <Container fluid={true}>
-          <Row>
-            <Col>
-              <Breadcrumbs
-                title="NSK"
-                breadcrumbItem="Live Monitoring Report"
-              />
-            </Col>
-          </Row>
-          <Row style={{ paddingTop: "15px", marginBottom: "15px" }}>
-            <Col xs={12} sm={12} md={12} lg={12}>
-              <Card className="mb-3">
-                <CardHeader>
-                  <Row>
-                    <Col xs={6} sm={6} md={6} lg={6}></Col>
-                    <Col
-                      xs={6}
-                      sm={6}
-                      md={6}
-                      lg={6}
-                      style={{ textAlign: "right", alignSelf: "center" }}
-                    >
-                      <i className="dripicons-plus" /> Add New
-                    </Col>
-                  </Row>
-                </CardHeader>
-                <CardBody>
+    <div className="page-content">
+      <Container fluid>
+        <Row>
+          <Col>
+            <Breadcrumbs title="NSK" breadcrumbItem="Live Monitoring Report" />
+          </Col>
+        </Row>
+
+        <Row className="pt-3 mb-3">
+          <Col xs={12}>
+            <Card className="mb-3">
+              <CardBody>
+                {isFetchingReportLive ? (
+                  <p>Loading...</p>
+                ) : !tableData?.content?.length ? (
+                  <p className="text-center text-muted">
+                    There are no records to display.
+                  </p>
+                ) : (
                   <DataTableComponent
-                    data={dataPatrol}
+                    data={tableData} 
                     page={page}
                     countPerPage={countPerPage}
+                    totalRows={tableData?.totalElements || 0} 
                     columns={columns}
                     setPage={setPage}
                   />
-                </CardBody>
-              </Card>
-            </Col>
-          </Row>
-        </Container>
-      </div>
-    </React.Fragment>
+                )}
+              </CardBody>
+            </Card>
+          </Col>
+        </Row>
+
+        <LiveDetailModal
+          isOpen={isModalOpen}
+          toggle={toggleModal}
+          size="xl"
+          centered
+          channel={selectedChannel}
+          onClose={toggleModal}
+        />
+      </Container>
+    </div>
   );
 };
 

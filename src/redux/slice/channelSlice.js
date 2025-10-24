@@ -36,9 +36,7 @@ const channelSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
-      // =========================================================
-      // ✅ GET CHANNEL PAGE
-      // =========================================================
+
       .addCase(getChannelPage.pending, (state) => {
         state.isFetchingChannel = true;
         state.errorChannel = null;
@@ -61,9 +59,7 @@ const channelSlice = createSlice({
           "Failed to fetch channel list";
       })
 
-      // =========================================================
-      // ✅ GET CHANNEL DETAIL
-      // =========================================================
+ 
       .addCase(getChannelById.pending, (state) => {
         state.isFetchingChannelDetail = true;
         state.errorChannel = null;
@@ -89,9 +85,7 @@ const channelSlice = createSlice({
         state.dataByIdChannel = null;
       })
 
-      // =========================================================
-      // ✅ GET CHANNEL LIST (for dropdown Channel Name)
-      // =========================================================
+
       .addCase(getChannelList.pending, (state) => {
         state.isFetchingList = true;
         state.errorChannel = null;
@@ -110,9 +104,7 @@ const channelSlice = createSlice({
           "Failed to fetch channel list";
       })
 
-      // =========================================================
-      // ✅ GET CAMERA LIST (for dropdown CCTV)
-      // =========================================================
+
       .addCase(getCameraList.pending, (state) => {
         state.isFetchingList = true;
         state.errorChannel = null;
@@ -131,9 +123,7 @@ const channelSlice = createSlice({
           "Failed to fetch camera list";
       })
 
-      // =========================================================
-      // ✅ UPDATE CHANNEL SUBSCRIPTION
-      // =========================================================
+
       .addCase(updateChannelSubscription.pending, (state) => {
         state.isFetchingChannelDetail = true;
         state.errorChannel = null;
@@ -143,7 +133,6 @@ const channelSlice = createSlice({
         const updated = action.payload;
         state.dataByIdChannel = updated;
 
-        // 🔄 Update dataChannelPage agar sinkron di tabel utama
         if (Array.isArray(state.dataChannelPage.data)) {
           const idx = state.dataChannelPage.data.findIndex(
             (item) =>
@@ -165,9 +154,7 @@ const channelSlice = createSlice({
           "Failed to update channel subscription";
       })
 
-      // =========================================================
-      // ✅ UPDATE CHANNEL CONFIG (alias, endpoint sama)
-      // =========================================================
+
       .addCase(updateChannelConfig.pending, (state) => {
         state.isFetchingChannelDetail = true;
         state.errorChannel = null;
