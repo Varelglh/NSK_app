@@ -9,4 +9,13 @@ module.exports = function (app) {
       secure: false,
     })
   );
+
+app.use(
+    "/api",
+    createProxyMiddleware({
+      target: "http://dev-nsk.rastek.id",
+      changeOrigin: true,
+      secure: false,
+    })
+  );
 };

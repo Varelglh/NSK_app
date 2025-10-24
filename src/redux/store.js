@@ -7,7 +7,8 @@ import authReducer from "./slice/authSlice";
 import cameraReducer from "./slice/cameraSlice";
 import userReducer from "./slice/userSlice"; 
 import channelReducer from "./slice/channelSlice";
-
+import reportLiveReducer from "./slice/reportLiveSlice";
+import dashboardReducer from "./slice/dashboardSlice";
 
 import Layout from "../store/layout/reducer";
 import forgetPassword from "../store/auth/forgetpwd/reducer";
@@ -23,6 +24,8 @@ const store = configureStore({
     camera: cameraReducer,
     user: userReducer,
     channel: channelReducer,
+    reportLive: reportLiveReducer,
+    dashboard: dashboardReducer,
     Layout,
     forgetPassword,
     login,
