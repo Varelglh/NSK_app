@@ -2,6 +2,7 @@ import { configureStore } from "@reduxjs/toolkit";
 import createSagaMiddleware from "redux-saga";
 import rootSaga from "../store/sagas";
 
+import dashboardReducer from "./slice/dashboardSlice";
 
 import authReducer from "./slice/authSlice";
 import cameraReducer from "./slice/cameraSlice";
