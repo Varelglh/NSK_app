@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import DataTableComponent from "../../../components/DataTableComponent";
 import { Card, CardBody, CardHeader } from "reactstrap";
 import { useDispatch, useSelector } from "react-redux";
-import { getChannelList } from "../../../redux/action/dashboardAction";
+import { getDashboardChannelList } from "../../../redux/action/dashboardAction";
 
 const ChannelTable = ({ filter }) => {
   const dispatch = useDispatch();
@@ -41,7 +41,7 @@ const ChannelTable = ({ filter }) => {
       };
     }
 
-    dispatch(getChannelList(params));
+    dispatch(getDashboardChannelList(params));
   }, [dispatch, filter]);
 
   const columns = [

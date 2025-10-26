@@ -9,7 +9,6 @@ import cameraReducer from "./slice/cameraSlice";
 import userReducer from "./slice/userSlice"; 
 import channelReducer from "./slice/channelSlice";
 import reportLiveReducer from "./slice/reportLiveSlice";
-import dashboardReducer from "./slice/dashboardSlice";
 
 import Layout from "../store/layout/reducer";
 import forgetPassword from "../store/auth/forgetpwd/reducer";

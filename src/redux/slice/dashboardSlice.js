@@ -1,5 +1,5 @@
 import { createSlice } from "@reduxjs/toolkit";
-import { getChannelList, getTotalChannel } from "../action/dashboardAction";
+import { getDashboardChannelList, getDashboardGrafik, getTopDetected, getTotalChannel } from "../action/dashboardAction";
 
 const initialState = {
   totalChannel: "",
@@ -9,6 +9,14 @@ const initialState = {
   channelList: [],
   isLoadingChannelList: false,
   errorChannelList: null,
+
+  topDetection: [],
+  isLoadingTopDetection: false,
+  errorTopDetection: null,
+
+  dashboardGrafik: [],
+  isLoadingDashboardGrafik: false,
+  errorDashboardGrafik: null,
 };
 
 const dashboardSlice = createSlice({
@@ -30,17 +38,41 @@ const dashboardSlice = createSlice({
         state.errorTotalChannel =
           action.payload || "Failed to load total channel";
       })
-      .addCase(getChannelList.pending, (state) => {
+      .addCase(getDashboardChannelList.pending, (state) => {
         state.isLoadingChannelList = true;
       })
-      .addCase(getChannelList.fulfilled, (state, action) => {
+      .addCase(getDashboardChannelList.fulfilled, (state, action) => {
         state.isLoadingChannelList = false;
         state.channelList = action.payload?.data || [];
       })
-      .addCase(getChannelList.rejected, (state, action) => {
+      .addCase(getDashboardChannelList.rejected, (state, action) => {
         state.isLoadingChannelList = false;
         state.errorChannelList =
           action.payload || "Failed to load channel list";
+      })
+      .addCase(getTopDetected.pending, (state) => {
+        state.isLoadingTopDetection = true;
+      })
+      .addCase(getTopDetected.fulfilled, (state, action) => {
+        state.isLoadingTopDetection = false;
+        state.topDetection = action.payload?.data || [];
+      })
+      .addCase(getTopDetected.rejected, (state, action) => {
+        state.isLoadingTopDetection = false;
+        state.errorTopDetection =
+          action.payload || "Failed to load Top Detection";
+      })
+      .addCase(getDashboardGrafik.pending, (state) => {
+        state.isLoadingDashboardGrafik = true;
+      })
+      .addCase(getDashboardGrafik.fulfilled, (state, action) => {
+        state.isLoadingDashboardGrafik = false;
+        state.dashboardGrafik = action.payload?.data || [];
+      })
+      .addCase(getDashboardGrafik.rejected, (state, action) => {
+        state.isLoadingDashboardGrafik = false;
+        state.errorDashboardGrafik =
+          action.payload || "Failed to load Analytic Graphic";
       });
   },
 });
