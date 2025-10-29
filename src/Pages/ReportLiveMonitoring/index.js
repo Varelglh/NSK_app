@@ -4,21 +4,27 @@ import { Card, CardBody, Col, Container, Row } from "reactstrap";
 import Breadcrumbs from "../../components/Common/Breadcrumb";
 import DataTableComponent from "../../components/DataTableComponent";
 import LiveDetailModal from "./LiveDetail";
-import { getReportLiveMonitoring } from "../../redux/action/reportLiveAction";
+import {
+  getReportLiveMonitoring,
+  deleteReportLiveMonitoring,
+} from "../../redux/action/reportLiveAction";
 
 const ReportLiveMonitoring = () => {
   document.title = "NSK";
 
   const dispatch = useDispatch();
-  const { dataReportLive, isFetchingReportLive, errorReportLive } = useSelector(
-    (state) => state.reportLive
-  );
+  const {
+    dataReportLive,
+    isFetchingReportLive,
+    isDeletingReportLive,
+  } = useSelector((state) => state.reportLive);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedChannel, setSelectedChannel] = useState(null);
   const [page, setPage] = useState(1);
   const [countPerPage, setCountPerPage] = useState(10);
 
+  // 🔹 Ambil data saat pertama kali load
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -46,9 +52,21 @@ const ReportLiveMonitoring = () => {
     setIsModalOpen(true);
   };
 
-  const handleDelete = (row) => {
-    if (window.confirm(`Are you sure you want to delete ID: ${row.id}?`)) {
-      alert(`Delete button clicked for ID: ${row.id}`);
+  const handleDelete = async (row) => {
+    if (!row?.id) return alert("Invalid report ID!");
+    if (!window.confirm(`Are you sure you want to delete ID: ${row.id}?`)) return;
+
+    try {
+      const resultAction = await dispatch(deleteReportLiveMonitoring(row.id));
+
+      if (deleteReportLiveMonitoring.fulfilled.match(resultAction)) {
+        alert("✅ Report deleted successfully!");
+        dispatch(getReportLiveMonitoring({ channelId: "", cameraId: "" }));
+      } else {
+        alert(`❌ Failed: ${resultAction.payload || "Delete failed"}`);
+      }
+    } catch (error) {
+      alert("❌ Network or server error: " + error.message);
     }
   };
 
@@ -76,8 +94,13 @@ const ReportLiveMonitoring = () => {
           />
           <i
             className="dripicons-trash"
-            style={{ cursor: "pointer", color: "red", fontSize: "1.2rem" }}
-            onClick={() => handleDelete(row)}
+            style={{
+              cursor: isDeletingReportLive ? "not-allowed" : "pointer",
+              color: "red",
+              fontSize: "1.2rem",
+              opacity: isDeletingReportLive ? 0.5 : 1,
+            }}
+            onClick={() => !isDeletingReportLive && handleDelete(row)}
           />
         </div>
       ),
@@ -106,15 +129,15 @@ const ReportLiveMonitoring = () => {
                 {isFetchingReportLive ? (
                   <p>Loading...</p>
                 ) : !tableData?.content?.length ? (
-                  <p className="text-center text-muted">
+                  <div className="text-center text-muted py-4">
                     There are no records to display.
-                  </p>
+                  </div>
                 ) : (
                   <DataTableComponent
-                    data={tableData} 
+                    data={tableData}
                     page={page}
                     countPerPage={countPerPage}
-                    totalRows={tableData?.totalElements || 0} 
+                    totalRows={tableData?.totalElements || 0}
                     columns={columns}
                     setPage={setPage}
                   />

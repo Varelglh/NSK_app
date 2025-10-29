@@ -6,12 +6,13 @@ const DataTableComponent = ({
   data,
   setPage,
   countPerPage,
+  showPagination = true,
 }) => {
   return (
     <DataTable
       columns={columns}
       data={data.content}
-      pagination
+      pagination={showPagination} 
       paginationServer
       paginationTotalRows={data.totalElements}
       paginationPerPage={countPerPage}

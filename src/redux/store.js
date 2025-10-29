@@ -2,13 +2,14 @@ import { configureStore } from "@reduxjs/toolkit";
 import createSagaMiddleware from "redux-saga";
 import rootSaga from "../store/sagas";
 
-import dashboardReducer from "./slice/dashboardSlice";
-
 import authReducer from "./slice/authSlice";
 import cameraReducer from "./slice/cameraSlice";
 import userReducer from "./slice/userSlice"; 
 import channelReducer from "./slice/channelSlice";
 import reportLiveReducer from "./slice/reportLiveSlice";
+import dashboardReducer from "./slice/dashboardSlice"
+import reportPatrolReducer from "./slice/reportPatrolSlice"
+import reportInvestigationReducer from "./slice/reportInvestigationSlice"
 
 import Layout from "../store/layout/reducer";
 import forgetPassword from "../store/auth/forgetpwd/reducer";
@@ -26,6 +27,8 @@ const store = configureStore({
     channel: channelReducer,
     reportLive: reportLiveReducer,
     dashboard: dashboardReducer,
+    reportPatrol: reportPatrolReducer,
+    reportInvestigation: reportInvestigationReducer,
     Layout,
     forgetPassword,
     login,

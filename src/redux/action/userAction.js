@@ -5,12 +5,14 @@ import Cookies from "js-cookie";
 // Get User Page
 export const getUserPage = createAsyncThunk(
   "user/page",
-  async (param, thunkAPI) => {
+  async (param = {}, thunkAPI) => {
     const token = Cookies.get("token_nsk");
 
     try {
       const baseUrl = API_MASTER.replace("/master", "");
-      const url = `${baseUrl}/account/api/user/page?page=${param.page}&size=${param.size}`;
+      const page = param?.page ?? 0;
+      const size = param?.size ?? 100; 
+      const url = `${baseUrl}/account/api/user/page?page=${page}&size=${size}`;
       console.log("📡 Fetching user data from:", url);
 
       const response = await fetch(url, {
@@ -25,14 +27,14 @@ export const getUserPage = createAsyncThunk(
         return thunkAPI.rejectWithValue("Unauthorized - token tidak valid");
       }
 
-      const result = await response.json();
+      const result = await response.json().catch(() => null);
       console.log("✅ User data result:", result);
 
-      if (response.ok && result.code === "200") {
+      if (response.ok && result?.code === "200") {
         return result.data;
       } else {
         return thunkAPI.rejectWithValue(
-          result.message || "Gagal mengambil data user"
+          result?.message || "Gagal mengambil data user"
         );
       }
     } catch (error) {
@@ -51,13 +53,11 @@ export const createUser = createAsyncThunk(
     const token = Cookies.get("token_nsk");
 
     try {
-      // 🔹 Pastikan base URL tidak double /api
       const baseUrl = API_MASTER.replace("/master", "");
       const url = `${baseUrl}/account/api/user/register`;
 
       console.log("🚀 Creating user at:", url);
 
-      // 🔹 Payload sesuai struktur API backend
       const payload = {
         username: userData.username,
         nik: userData.nik,
@@ -80,16 +80,13 @@ export const createUser = createAsyncThunk(
         body: JSON.stringify(payload),
       });
 
-      // 🔹 Parse hasil API
       const result = await response.json().catch(() => null);
       console.log("🟢 Create User Result:", result);
 
-      // 🔹 Kondisi sukses
       if (response.ok && (result?.code === "200" || result?.status === 200)) {
         return result.data;
       }
 
-      // 🔹 Kondisi gagal
       const message =
         result?.message ||
         result?.error ||
@@ -124,14 +121,14 @@ export const deleteUser = createAsyncThunk(
         },
       });
 
-      const result = await response.json();
+      const result = await response.json().catch(() => null);
       console.log("🟢 Delete User Result:", result);
 
-      if (response.ok && (result.code === "200" || result.status === 200)) {
+      if (response.ok && (result?.code === "200" || result?.status === 200)) {
         return userId;
       } else {
         return thunkAPI.rejectWithValue(
-          result.message || "Gagal menghapus user"
+          result?.message || "Gagal menghapus user"
         );
       }
     } catch (error) {

@@ -3,7 +3,6 @@ import {
   Modal,
   ModalHeader,
   ModalBody,
-  ModalFooter,
   Button,
   Card,
   CardBody,
@@ -13,7 +12,7 @@ import {
 } from "reactstrap";
 import { useDispatch, useSelector } from "react-redux";
 import Breadcrumbs from "../../components/Common/Breadcrumb";
-import ButtonComponent from "../../components/ButtonComponent";
+import DataTableComponent from "../../components/DataTableComponent";
 import { getReportLiveFileList } from "../../redux/action/reportLiveAction";
 
 const LiveDetailModal = ({ isOpen, toggle, channel, onClose, size, centered }) => {
@@ -23,6 +22,9 @@ const LiveDetailModal = ({ isOpen, toggle, channel, onClose, size, centered }) =
   const { dataReportFiles, isFetchingReportFiles, errorReportFiles } = useSelector(
     (state) => state.reportLive
   );
+
+  const [countPerPage] = useState(10); 
+
 
   const [page, setPage] = useState(0);
   useEffect(() => {
@@ -36,21 +38,9 @@ const LiveDetailModal = ({ isOpen, toggle, channel, onClose, size, centered }) =
 
   return (
     <Modal isOpen={isOpen} toggle={toggle} size={size} centered={centered}>
-      <ModalHeader toggle={toggle}>
-        File List {channel?.channelId?.toUpperCase() || ""}
-      </ModalHeader>
-
       <ModalBody style={{ maxHeight: "70vh", overflowY: "auto" }}>
+        <ModalHeader  toggle={toggle}/>
         <Container fluid={true}>
-          <Row>
-            <Col>
-              <Breadcrumbs
-                title="NSK"
-                breadcrumbItem={`File List ${channel?.channelId?.toUpperCase() || "Channel"}`}
-              />
-            </Col>
-          </Row>
-
           <Row style={{ paddingTop: "10px" }}>
             <Col xs={12}>
               <Card className="mb-3">
@@ -63,62 +53,97 @@ const LiveDetailModal = ({ isOpen, toggle, channel, onClose, size, centered }) =
                     <p className="text-center text-muted">No files found.</p>
                   ) : (
                     <>
-                      {/* Table */}
-                      <div className="table-responsive">
-                        <table className="table table-bordered align-middle text-center">
-                          <thead className="table-light">
-                            <tr>
-                              <th>
-                                <input type="checkbox" />
-                              </th>
-                              <th>Filename</th>
-                              <th>Type</th>
-                              <th>Durasi</th>
-                              <th>Size</th>
-                              <th>Date Created</th>
-                              <th>Detection</th>
-                              <th>Action</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {dataReportFiles.content.map((file) => (
-                              <tr key={file.id}>
-                                <td>
-                                  <input type="checkbox" />
-                                </td>
-                                <td>{file.fileName || "-"}</td>
-                                <td>{file.fileType || "-"}</td>
-                                <td>{file.fileDuration || "-"}</td>
-                                <td>{file.fileSize || "-"}</td>
-                                <td>{file.fileCreatedDate || "-"}</td>
-                                <td>{file.detection || "-"}</td>
-                                <td>
-                                  <Button
-                                    color="light"
-                                    size="sm"
-                                    onClick={() => handleDownload(file)}
-                                    className="text-sm text-gray-700 border border-gray-300 px-3 py-1"
-                                  >
-                                    Download
-                                  </Button>
-                                </td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
+                    
+                      <Breadcrumbs
+                      title="NSK"
+                      breadcrumbItem={`File List ${channel?.channelId?.toUpperCase() || "Channel"}`}
+                    
+                      />
+                      <DataTableComponent
+                        data={dataReportFiles}
+                        columns={[
+                          {
+                            name: "",
+                            cell: (row) => <input type="checkbox" />,
+                            width: "60px",
+                            center: true,
+                          },
+                          { 
+                            name: "Filename", 
+                            selector: (row) => row.fileName || "-", 
+                            sortable: true 
+                          },
+                          { 
+                            name: "Type", 
+                            selector: (row) => row.fileType || "-", 
+                            sortable: true 
+                          },
+                          { name: "Durasi", 
+                            selector: (row) => row.fileDuration || "-", 
+                            sortable: true 
+                          },
+                          { name: "Size", 
+                            selector: (row) => row.fileSize || "-", 
+                            sortable: true 
+                          },
+                          { name: "Date Created", 
+                            selector: (row) => row.fileCreatedDate || "-", 
+                            sortable: true,
+                            wrap: true, 
+                            grow: 2, 
+                            minWidth: "180px", 
+                            style: {
+                              whiteSpace: "normal",
+                              lineHeight: "1.4",
+                            },
+                          },
+                          { 
+                            name: "Detection", 
+                            selector: (row) => row.detection || "-", 
+                            sortable: true 
+                          },
+                          {
+                            name: "Action",
+                            cell: (row) => (
+                              <Button
+                                color="dark"
+                                size="sm"
+                                onClick={() => handleDownload(row)}
+                              >
+                                Download
+                              </Button>
+                            ),
+                            center: true,
+                          },
+                        ]}
+                        page={page}
+                        countPerPage={countPerPage}
+                        setPage={setPage}
+                        showPagination={false}
+                      />
 
-                      {/* Pagination */}
-                      <div className="d-flex justify-content-between align-items-center mt-3">
+                      {/* Pagination manual */}
+                      <div
+                        className="d-flex justify-content-between align-items-center mt-3"
+                        style={{
+                          display: "flex",
+                          justifyContent: "space-between",
+                          alignItems: "center",
+                          marginTop: "10px",
+                        }}
+                      >
                         <Button
                           color="primary"
+                          size="sm"
                           onClick={handleDownloadSelected}
-                          className="px-3"
                         >
                           Download Selected
                         </Button>
 
-                        <div className="d-flex align-items-center gap-2">
+                        <div
+                          className="pagination-controls"
+                          style={{ display: "flex", alignItems: "center", gap: "10px" }}
+                        >
                           <Button
                             color="light"
                             size="sm"
@@ -157,19 +182,9 @@ const LiveDetailModal = ({ isOpen, toggle, channel, onClose, size, centered }) =
           </Row>
         </Container>
       </ModalBody>
-
-      <ModalFooter>
-        <ButtonComponent
-          color="white"
-          backgroundColor="#F00"
-          backgroundHover="#b50407"
-          onClick={toggle}
-        >
-          Cancel
-        </ButtonComponent>
-      </ModalFooter>
     </Modal>
   );
+
 };
 
 export default LiveDetailModal;

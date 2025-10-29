@@ -63,3 +63,51 @@ export const getReportLiveFileList = createAsyncThunk(
     }
   }
 );
+
+export const deleteReportLiveMonitoring = createAsyncThunk(
+  "reportLive/deleteReportLiveMonitoring",
+  async (reportId, thunkAPI) => {
+    try {
+      const token = Cookies.get("token_nsk");
+
+      if (!reportId) {
+        return thunkAPI.rejectWithValue("Missing reportId parameter");
+      }
+
+      const response = await fetch(
+        `${API_REPORTLIVEMONITORING}/api/report/delete/${reportId}`,
+        {
+          method: "DELETE",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            Accept: "application/json",
+          },
+        }
+      );
+
+      let result;
+      try {
+        result = await response.json();
+      } catch (err) {
+        console.warn("⚠️ Empty or invalid JSON response from DELETE Live Monitoring API");
+        return { code: response.status.toString(), message: "Deleted" };
+      }
+
+      console.log("🗑️ Report Live Monitoring Delete result:", result);
+
+      if (response.ok && result.code === "200") {
+        return result.message || "Report deleted successfully";
+      } else if (response.status === 204) {
+        return "Report deleted successfully";
+      } else {
+        return thunkAPI.rejectWithValue(
+          result.message || "Failed to delete report live monitoring"
+        );
+      }
+    } catch (error) {
+      return thunkAPI.rejectWithValue(error.message || "Network Error");
+    }
+  }
+);
+
+

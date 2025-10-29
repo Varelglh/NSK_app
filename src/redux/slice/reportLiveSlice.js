@@ -1,5 +1,9 @@
 import { createSlice } from "@reduxjs/toolkit";
-import { getReportLiveMonitoring, getReportLiveFileList } from "../action/reportLiveAction";
+import {
+  getReportLiveMonitoring,
+  getReportLiveFileList,
+  deleteReportLiveMonitoring,
+} from "../action/reportLiveAction";
 
 const initialState = {
   dataReportLive: {
@@ -8,6 +12,7 @@ const initialState = {
   },
   isFetchingReportLive: false,
   errorReportLive: null,
+
   dataReportFiles: {
     content: [],
     totalPages: 0,
@@ -15,6 +20,8 @@ const initialState = {
   },
   isFetchingReportFiles: false,
   errorReportFiles: null,
+  isDeletingReportLive: false,
+  errorDeleteReportLive: null,
 };
 
 const reportLiveSlice = createSlice({
@@ -74,6 +81,27 @@ const reportLiveSlice = createSlice({
         state.isFetchingReportFiles = false;
         state.errorReportFiles =
           action.payload || "Failed to fetch report file list";
+      })
+
+
+      .addCase(deleteReportLiveMonitoring.pending, (state) => {
+        state.isDeletingReportLive = true;
+        state.errorDeleteReportLive = null;
+      })
+      .addCase(deleteReportLiveMonitoring.fulfilled, (state, action) => {
+        state.isDeletingReportLive = false;
+        const deletedId = action.meta.arg;
+        state.dataReportLive.content = state.dataReportLive.content.filter(
+          (item) => item.id !== deletedId
+        );
+        state.dataReportLive.totalElements =
+          state.dataReportLive.content.length;
+        console.log(`🗑️ Deleted report: ${deletedId}`);
+      })
+      .addCase(deleteReportLiveMonitoring.rejected, (state, action) => {
+        state.isDeletingReportLive = false;
+        state.errorDeleteReportLive =
+          action.payload || "Failed to delete report live monitoring";
       });
   },
 });
