@@ -7,9 +7,12 @@ import cameraReducer from "./slice/cameraSlice";
 import userReducer from "./slice/userSlice"; 
 import channelReducer from "./slice/channelSlice";
 import reportLiveReducer from "./slice/reportLiveSlice";
-import dashboardReducer from "./slice/dashboardSlice"
-import reportPatrolReducer from "./slice/reportPatrolSlice"
-import reportInvestigationReducer from "./slice/reportInvestigationSlice"
+import dashboardReducer from "./slice/dashboardSlice";
+import reportPatrolReducer from "./slice/reportPatrolSlice";
+import reportInvestigationReducer from "./slice/reportInvestigationSlice";
+import patrolScheduleReducer from "./slice/patrolScheduleSlice";
+import investigationReducer from "./slice/investigationSlice"; 
+import liveMonitoringReducer from "./slice/liveMonitoringSlice";
 
 import Layout from "../store/layout/reducer";
 import forgetPassword from "../store/auth/forgetpwd/reducer";
@@ -29,6 +32,9 @@ const store = configureStore({
     dashboard: dashboardReducer,
     reportPatrol: reportPatrolReducer,
     reportInvestigation: reportInvestigationReducer,
+    patrolSchedule: patrolScheduleReducer,
+    investigation: investigationReducer, 
+    liveMonitoring: liveMonitoringReducer,
     Layout,
     forgetPassword,
     login,
