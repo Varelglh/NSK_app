@@ -1,69 +1,38 @@
-import React, { useState } from "react";
-
+import React, { useState, useEffect } from "react";
 import { Card, CardBody, CardHeader, Col, Container, Row } from "reactstrap";
-
 import Breadcrumbs from "../../components/Common/Breadcrumb";
 import DataTableComponent from "../../components/DataTableComponent";
+import { useDispatch, useSelector } from "react-redux";
+import { getInvestigationPage } from "../../redux/action/investigationAction";
 
 const Investigation = () => {
   document.title = "NSK";
 
-  const [investigationData, setInvestigationData] = useState({
-    content: [
-      {
-        id: 1,
-        name: "Investigasi 08",
-        status: "Analizing",
-        progress: "60%",
-        detection: { barehand: true, lingering: true, indicatorLamp: false },
-      },
-      {
-        id: 2,
-        name: "Investigasi 07",
-        status: "Canceled",
-        progress: "30%",
-        detection: { barehand: true, lingering: false, indicatorLamp: false },
-      },
-      {
-        id: 3,
-        name: "Investigasi 06",
-        status: "Canceled",
-        progress: "10%",
-        detection: { barehand: true, lingering: false, indicatorLamp: false },
-      },
-      {
-        id: 4,
-        name: "Investigasi 05",
-        status: "Canceled",
-        progress: "10%",
-        detection: { barehand: true, lingering: false, indicatorLamp: false },
-      },
-      {
-        id: 5,
-        name: "Investigasi 04",
-        status: "Done",
-        progress: "100%",
-        detection: { barehand: true, lingering: false, indicatorLamp: false },
-      },
-      {
-        id: 6,
-        name: "Investigasi 03",
-        status: "Done",
-        progress: "100%",
-        detection: { barehand: true, lingering: false, indicatorLamp: false },
-      },
-    ],
-    totalElements: 6,
-  });
+  const dispatch = useDispatch();
+
+  const {
+    dataInvestigationPage = { content: [] },
+    isFetchingInvestigation,
+    errorInvestigation,
+  } = useSelector((state) => state.investigation || {});
+
+  const [page, setPage] = useState(0);
+  const [countPerPage] = useState(10);
+
+  useEffect(() => {
+    dispatch(getInvestigationPage({ page, size: countPerPage }));
+  }, [dispatch, page, countPerPage]);
+
   const handleView = (row) => {
-    alert(`View button clicked for ID: ${row.id}`);
+    alert(`View clicked for: ${row.name}`);
   };
 
   const handleDelete = (row) => {
-    if (window.confirm(`Are you sure you want to delete ID: ${row.id}?`)) {
-      alert(`Delete button clicked for ID: ${row.id}`);
+    if (window.confirm(`Are you sure you want to delete ${row.name}?`)) {
+      alert(`Delete clicked for ID: ${row.id}`);
     }
   };
+
   const columns = [
     {
       name: "Name",
@@ -77,7 +46,7 @@ const Investigation = () => {
     },
     {
       name: "Progress",
-      selector: (row) => row.progress,
+      selector: (row) => `${row.progress}%`,
       sortable: true,
     },
     {
@@ -85,22 +54,15 @@ const Investigation = () => {
       cell: (row) => (
         <div>
           <label>
-            <input type="checkbox" checked={row.detection.barehand} readOnly />
-            Barehand
+            <input type="checkbox" checked={row.barehand} readOnly /> Barehand
           </label>
           <br />
           <label>
-            <input type="checkbox" checked={row.detection.lingering} readOnly />
-            Lingering
+            <input type="checkbox" checked={row.lingering} readOnly /> Lingering
           </label>
           <br />
           <label>
-            <input
-              type="checkbox"
-              checked={row.detection.indicatorLamp}
-              readOnly
-            />
-            Indicator Lamp
+            <input type="checkbox" checked={row.indikatorLamp} readOnly /> Indicator Lamp
           </label>
         </div>
       ),
@@ -128,8 +90,27 @@ const Investigation = () => {
       button: true,
     },
   ];
-  const [page, setPage] = useState(1);
-  const [countPerPage, setCountPerPage] = useState(10);
+
+  if (isFetchingInvestigation) {
+    return (
+      <div className="page-content">
+        <Container fluid>
+          <p className="text-center mt-5">Loading investigations...</p>
+        </Container>
+      </div>
+    );
+  }
+
+  if (errorInvestigation) {
+    return (
+      <div className="page-content">
+        <Container fluid>
+          <p className="text-center text-danger mt-5">{errorInvestigation}</p>
+        </Container>
+      </div>
+    );
+  }
+
   return (
     <React.Fragment>
       <div className="page-content">
@@ -139,26 +120,22 @@ const Investigation = () => {
               <Breadcrumbs title="NSK" breadcrumbItem="Investigation" />
             </Col>
           </Row>
+
           <Row style={{ paddingTop: "15px", marginBottom: "15px" }}>
             <Col xs={12} sm={12} md={12} lg={12}>
               <Card className="mb-3">
                 <CardHeader>
                   <Row>
-                    <Col xs={6} sm={6} md={6} lg={6}></Col>
-                    <Col
-                      xs={6}
-                      sm={6}
-                      md={6}
-                      lg={6}
-                      style={{ textAlign: "right", alignSelf: "center" }}
-                    >
+                    <Col xs={6}></Col>
+                    <Col xs={6} style={{ textAlign: "right", alignSelf: "center" }}>
                       <i className="dripicons-plus" /> Add New
                     </Col>
                   </Row>
                 </CardHeader>
+
                 <CardBody>
                   <DataTableComponent
-                    data={investigationData}
+                    data={dataInvestigationPage}
                     page={page}
                     countPerPage={countPerPage}
                     columns={columns}

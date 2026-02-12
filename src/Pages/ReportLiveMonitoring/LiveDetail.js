@@ -13,107 +13,133 @@ import {
 import { useDispatch, useSelector } from "react-redux";
 import Breadcrumbs from "../../components/Common/Breadcrumb";
 import DataTableComponent from "../../components/DataTableComponent";
-import { getReportLiveFileList } from "../../redux/action/reportLiveAction";
 
-const LiveDetailModal = ({ isOpen, toggle, channel, onClose, size, centered }) => {
+import {
+  getReportLiveFileList,
+} from "../../redux/action/reportLiveAction";
+
+import {
+  downloadLiveMonitoringFiles
+} from "../../redux/action/liveMonitoringAction";
+
+
+const LiveDetailModal = ({ isOpen, toggle, channel, size, centered }) => {
   document.title = "NSK | File List Channel";
 
   const dispatch = useDispatch();
+
   const { dataReportFiles, isFetchingReportFiles, errorReportFiles } = useSelector(
     (state) => state.reportLive
   );
 
-  const [countPerPage] = useState(10); 
+  const { isDownloadingLiveFiles } = useSelector(
+    (state) => state.liveMonitoring
+  );
 
-
+  const [selectedFiles, setSelectedFiles] = useState([]);
+  const [countPerPage] = useState(10);
   const [page, setPage] = useState(0);
+
   useEffect(() => {
     if (isOpen && channel?.id) {
       dispatch(getReportLiveFileList({ reportId: channel.id, page, size: 10 }));
     }
   }, [dispatch, isOpen, channel?.id, page]);
 
-  const handleDownload = (file) => alert(`Downloading ${file.fileName}`);
-  const handleDownloadSelected = () => alert("Downloading selected files...");
+  const toggleSelect = (row) => {
+    if (selectedFiles.includes(row.fileName)) {
+      setSelectedFiles(selectedFiles.filter((f) => f !== row.fileName));
+    } else {
+      setSelectedFiles([...selectedFiles, row.fileName]);
+    }
+  };
+
+  const handleDownload = (file) => {
+    dispatch(downloadLiveMonitoringFiles([file.fileName])).then((res) => {
+      if (res.meta.requestStatus === "fulfilled") {
+        const blob = res.payload.blob;
+        const url = URL.createObjectURL(blob);
+
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = file.fileName;
+        a.click();
+      }
+    });
+  };
+
+  const handleDownloadSelected = () => {
+    if (selectedFiles.length === 0) return;
+
+    dispatch(downloadLiveMonitoringFiles(selectedFiles)).then((res) => {
+      if (res.meta.requestStatus === "fulfilled") {
+        const blob = res.payload.blob;
+        const url = URL.createObjectURL(blob);
+
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "live_monitoring_files.zip";
+        a.click();
+      }
+    });
+  };
 
   return (
     <Modal isOpen={isOpen} toggle={toggle} size={size} centered={centered}>
       <ModalBody style={{ maxHeight: "70vh", overflowY: "auto" }}>
-        <ModalHeader  toggle={toggle}/>
-        <Container fluid={true}>
-          <Row style={{ paddingTop: "10px" }}>
+        <ModalHeader toggle={toggle} />
+
+        <Container fluid>
+          <Row>
             <Col xs={12}>
               <Card className="mb-3">
                 <CardBody>
+
                   {isFetchingReportFiles ? (
-                    <p className="text-center text-muted">Loading files...</p>
+                    <p className="text-center text-muted">Loading...</p>
                   ) : errorReportFiles ? (
                     <p className="text-center text-danger">{errorReportFiles}</p>
                   ) : dataReportFiles.content?.length === 0 ? (
                     <p className="text-center text-muted">No files found.</p>
                   ) : (
                     <>
-                    
                       <Breadcrumbs
-                      title="NSK"
-                      breadcrumbItem={`File List ${channel?.channelId?.toUpperCase() || "Channel"}`}
-                    
+                        title="NSK"
+                        breadcrumbItem={`File List ${channel?.channelId?.toUpperCase() || "Channel"}`}
                       />
+
                       <DataTableComponent
                         data={dataReportFiles}
                         columns={[
                           {
                             name: "",
-                            cell: (row) => <input type="checkbox" />,
+                            cell: (row) => (
+                              <input
+                                type="checkbox"
+                                checked={selectedFiles.includes(row.fileName)}
+                                onChange={() => toggleSelect(row)}
+                              />
+                            ),
                             width: "60px",
-                            center: true,
                           },
-                          { 
-                            name: "Filename", 
-                            selector: (row) => row.fileName || "-", 
-                            sortable: true 
-                          },
-                          { 
-                            name: "Type", 
-                            selector: (row) => row.fileType || "-", 
-                            sortable: true 
-                          },
-                          { name: "Durasi", 
-                            selector: (row) => row.fileDuration || "-", 
-                            sortable: true 
-                          },
-                          { name: "Size", 
-                            selector: (row) => row.fileSize || "-", 
-                            sortable: true 
-                          },
-                          { name: "Date Created", 
-                            selector: (row) => row.fileCreatedDate || "-", 
-                            sortable: true,
-                            wrap: true, 
-                            grow: 2, 
-                            minWidth: "180px", 
-                            style: {
-                              whiteSpace: "normal",
-                              lineHeight: "1.4",
-                            },
-                          },
-                          { 
-                            name: "Detection", 
-                            selector: (row) => row.detection || "-", 
-                            sortable: true 
-                          },
+                          { name: "Filename", selector: (row) => row.fileName },
+                          { name: "Type", selector: (row) => row.fileType },
+                          { name: "Durasi", selector: (row) => row.fileDuration },
+                          { name: "Size", selector: (row) => row.fileSize },
+                          { name: "Date Created", selector: (row) => row.fileCreatedDate },
+                          { name: "Detection", selector: (row) => row.detection },
                           {
                             name: "Action",
                             cell: (row) => (
                               <Button
                                 color="dark"
                                 size="sm"
+                                disabled={isDownloadingLiveFiles}
                                 onClick={() => handleDownload(row)}
                               >
                                 Download
                               </Button>
                             ),
-                            center: true,
                           },
                         ]}
                         page={page}
@@ -122,60 +148,35 @@ const LiveDetailModal = ({ isOpen, toggle, channel, onClose, size, centered }) =
                         showPagination={false}
                       />
 
-                      {/* Pagination manual */}
-                      <div
-                        className="d-flex justify-content-between align-items-center mt-3"
-                        style={{
-                          display: "flex",
-                          justifyContent: "space-between",
-                          alignItems: "center",
-                          marginTop: "10px",
-                        }}
-                      >
+                      <div className="d-flex justify-content-between mt-3">
                         <Button
                           color="primary"
                           size="sm"
+                          disabled={isDownloadingLiveFiles}
                           onClick={handleDownloadSelected}
                         >
-                          Download Selected
+                          {isDownloadingLiveFiles ? "Downloading..." : "Download Selected"}
                         </Button>
 
-                        <div
-                          className="pagination-controls"
-                          style={{ display: "flex", alignItems: "center", gap: "10px" }}
-                        >
-                          <Button
-                            color="light"
-                            size="sm"
-                            disabled={page === 0}
-                            onClick={() => setPage(page - 1)}
-                          >
-                            Previous
-                          </Button>
+                        <div style={{ display: "flex", gap: "10px" }}>
+                          <Button disabled={page === 0} onClick={() => setPage(page - 1)}>Previous</Button>
 
                           {[...Array(dataReportFiles.totalPages || 1)].map((_, i) => (
-                            <Button
-                              key={i}
+                            <Button key={i}
                               color={i === page ? "primary" : "light"}
-                              size="sm"
-                              onClick={() => setPage(i)}
-                            >
+                              onClick={() => setPage(i)}>
                               {i + 1}
                             </Button>
                           ))}
 
-                          <Button
-                            color="light"
-                            size="sm"
-                            disabled={page + 1 >= (dataReportFiles.totalPages || 1)}
-                            onClick={() => setPage(page + 1)}
-                          >
+                          <Button disabled={page + 1 >= dataReportFiles.totalPages} onClick={() => setPage(page + 1)}>
                             Next
                           </Button>
                         </div>
                       </div>
                     </>
                   )}
+
                 </CardBody>
               </Card>
             </Col>
@@ -184,7 +185,6 @@ const LiveDetailModal = ({ isOpen, toggle, channel, onClose, size, centered }) =
       </ModalBody>
     </Modal>
   );
-
 };
 
 export default LiveDetailModal;

@@ -8,9 +8,16 @@ import {
   Button,
 } from "reactstrap";
 import DataTableComponent from "../../components/DataTableComponent";
+import { useDispatch, useSelector } from "react-redux";
+import { downloadPatrolFiles } from "../../redux/action/reportPatrolAction";
 
 const ReportPatrolDetail = ({ isOpen, toggle, schedule }) => {
   document.title = "NSK | Detail Patrol Schedule";
+
+  const dispatch = useDispatch();
+  const { isDownloadingReportPatrol } = useSelector((state) => state.reportPatrol);
+
+  const [selectedFiles, setSelectedFiles] = useState([]);
 
   const [dataFiles, setDataFiles] = useState({
     content: [
@@ -72,15 +79,52 @@ const ReportPatrolDetail = ({ isOpen, toggle, schedule }) => {
     totalElements: 6,
   });
 
+  const toggleSelect = (row) => {
+    if (selectedFiles.includes(row.filename)) {
+      setSelectedFiles(selectedFiles.filter((f) => f !== row.filename));
+    } else {
+      setSelectedFiles([...selectedFiles, row.filename]);
+    }
+  };
 
   const handleDownload = (row) => {
-    alert(`Downloading: ${row.filename}`);
+    dispatch(downloadPatrolFiles([row.filename])).then((res) => {
+      if (res.meta.requestStatus === "fulfilled") {
+        const blob = res.payload.blob;
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `${row.filename}.mp4`;
+        a.click();
+      }
+    });
+  };
+  
+  const handleDownloadSelected = () => {
+    if (selectedFiles.length === 0) return;
+
+    dispatch(downloadPatrolFiles(selectedFiles)).then((res) => {
+      if (res.meta.requestStatus === "fulfilled") {
+        const blob = res.payload.blob;
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "patrol_files.zip";
+        a.click();
+      }
+    });
   };
 
   const columns = [
     {
       name: "",
-      cell: () => <input type="checkbox" />,
+      cell: (row) => (
+        <input
+          type="checkbox"
+          checked={selectedFiles.includes(row.filename)}
+          onChange={() => toggleSelect(row)}
+        />
+      ),
       width: "50px",
       ignoreRowClick: true,
       allowOverflow: true,
@@ -123,7 +167,7 @@ const ReportPatrolDetail = ({ isOpen, toggle, schedule }) => {
           size="sm"
           color="dark"
           onClick={() => handleDownload(row)}
-          className="text-sm text-gray-700 border border-gray-300 px-3 py-1"
+          disabled={isDownloadingReportPatrol}
         >
           Download
         </Button>
@@ -137,7 +181,7 @@ const ReportPatrolDetail = ({ isOpen, toggle, schedule }) => {
   const [page, setPage] = useState(1);
   const [countPerPage, setCountPerPage] = useState(10);
 
- return (
+  return (
     <Modal isOpen={isOpen} toggle={toggle} size="xl" centered>
       <ModalHeader toggle={toggle}>
         File List {schedule ? schedule.scheduleName : ""}
@@ -155,30 +199,40 @@ const ReportPatrolDetail = ({ isOpen, toggle, schedule }) => {
             />
           </CardBody>
         </Card>
-            <div className="d-flex justify-content-between align-items-center mt-3"
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                marginTop: "10px",
-              }}
-            >
-              <Button color="primary" size="sm">
-                Download Selected
-              </Button>
 
-              <div className="pagination-controls" style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                <Button color="light" size="sm">
-                  Previous
-                </Button>
-                <Button color="primary" size="sm">
-                  1
-                </Button>
-                <Button color="light" size="sm">
-                  Next
-                </Button>
-              </div>
-            </div>
+        <div
+          className="d-flex justify-content-between align-items-center mt-3"
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            marginTop: "10px",
+          }}
+        >
+          <Button
+            color="primary"
+            size="sm"
+            onClick={handleDownloadSelected}
+            disabled={isDownloadingReportPatrol}
+          >
+            {isDownloadingReportPatrol ? "Downloading..." : "Download Selected"}
+          </Button>
+
+          <div
+            className="pagination-controls"
+            style={{ display: "flex", alignItems: "center", gap: "10px" }}
+          >
+            <Button color="light" size="sm">
+              Previous
+            </Button>
+            <Button color="primary" size="sm">
+              1
+            </Button>
+            <Button color="light" size="sm">
+              Next
+            </Button>
+          </div>
+        </div>
       </ModalBody>
     </Modal>
   );

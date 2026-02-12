@@ -2,6 +2,7 @@ import { createSlice } from "@reduxjs/toolkit";
 import {
   getReportPatrolSchedule,
   deleteReportPatrolSchedule,
+  downloadPatrolFiles
 } from "../action/reportPatrolAction";
 
 const initialState = {
@@ -14,8 +15,11 @@ const initialState = {
   },
   isFetchingReportPatrol: false,
   isDeletingReportPatrol: false,
+  isDownloadingReportPatrol: false,
+
   errorReportPatrol: null,
   errorDeleteReportPatrol: null,
+  errorDownloadReportPatrol: null,
 };
 
 const reportPatrolSlice = createSlice({
@@ -29,6 +33,7 @@ const reportPatrolSlice = createSlice({
     },
   },
   extraReducers: (builder) => {
+
     builder
       .addCase(getReportPatrolSchedule.pending, (state) => {
         state.isFetchingReportPatrol = true;
@@ -50,7 +55,6 @@ const reportPatrolSlice = createSlice({
           action.payload || "Failed to fetch patrol schedule";
       });
 
-
     builder
       .addCase(deleteReportPatrolSchedule.pending, (state) => {
         state.isDeletingReportPatrol = true;
@@ -59,16 +63,35 @@ const reportPatrolSlice = createSlice({
       .addCase(deleteReportPatrolSchedule.fulfilled, (state, action) => {
         state.isDeletingReportPatrol = false;
         const deletedId = action.payload;
+
         state.dataReportPatrol.content = state.dataReportPatrol.content.filter(
           (item) => item.id !== deletedId
         );
-        state.dataReportPatrol.totalElements = state.dataReportPatrol.content.length;
+
+        state.dataReportPatrol.totalElements =
+          state.dataReportPatrol.content.length;
+
         console.log(`✅ Patrol Schedule deleted: ${deletedId}`);
       })
       .addCase(deleteReportPatrolSchedule.rejected, (state, action) => {
         state.isDeletingReportPatrol = false;
         state.errorDeleteReportPatrol =
           action.payload || "Failed to delete patrol schedule";
+      });
+
+
+    builder
+      .addCase(downloadPatrolFiles.pending, (state) => {
+        state.isDownloadingReportPatrol = true;
+        state.errorDownloadReportPatrol = null;
+      })
+      .addCase(downloadPatrolFiles.fulfilled, (state) => {
+        state.isDownloadingReportPatrol = false;
+      })
+      .addCase(downloadPatrolFiles.rejected, (state, action) => {
+        state.isDownloadingReportPatrol = false;
+        state.errorDownloadReportPatrol =
+          action.payload || "Failed to download patrol files";
       });
   },
 });

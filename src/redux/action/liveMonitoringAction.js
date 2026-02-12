@@ -35,3 +35,34 @@ export const getLiveMonitoringList = createAsyncThunk(
     }
   }
 );
+
+export const downloadLiveMonitoringFiles = createAsyncThunk(
+  "reportLive/downloadFiles",
+  async (filenames, thunkAPI) => {
+    try {
+      const token = Cookies.get("token_nsk");
+
+      const response = await fetch(
+        "http://dev-nsk.rastek.id/api/patrol/api/live-monitoring/api/download",
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify({ filenames }),
+        }
+      );
+
+      if (!response.ok) {
+        return thunkAPI.rejectWithValue("Failed to download files");
+      }
+
+      const blob = await response.blob();
+      return { blob, filenames };
+    } catch (error) {
+      return thunkAPI.rejectWithValue(error.message || "Network Error");
+    }
+  }
+);
